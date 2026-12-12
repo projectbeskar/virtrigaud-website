@@ -22,7 +22,7 @@ Reference for contributors and external provider authors working against
 ## Prerequisites (v0.4.2)
 
 The toolchain floor first moved in v0.3.6 (PR
-[#125](https://github.com/projectbeskar/virtrigaud/pull/125)); v0.4.2 builds
+[#125](https://github.com/virtrigaud/virtrigaud/pull/125)); v0.4.2 builds
 on **Go 1.26.10**:
 
 - **Go 1.26+** (v0.4.2 builds on **1.26.10**) — `go.mod` is the source of
@@ -56,7 +56,7 @@ Optional, depending on what you're doing:
 ## One-time bootstrap
 
 ```bash
-git clone https://github.com/projectbeskar/virtrigaud.git
+git clone https://github.com/virtrigaud/virtrigaud.git
 cd virtrigaud
 
 # Bootstraps controller-gen, regenerates CRDs and deepcopy code, runs
@@ -224,9 +224,9 @@ deployments.
 
 ## Getting help
 
-- **[GitHub Issues](https://github.com/projectbeskar/virtrigaud/issues)** —
+- **[GitHub Issues](https://github.com/virtrigaud/virtrigaud/issues)** —
   bug reports, feature requests, security advisories.
-- **[GitHub Discussions](https://github.com/projectbeskar/virtrigaud/discussions)** —
+- **[GitHub Discussions](https://github.com/virtrigaud/virtrigaud/discussions)** —
   questions, design discussion.
 
 That's the full list. Older docs referred to a `#virtrigaud` Slack channel;

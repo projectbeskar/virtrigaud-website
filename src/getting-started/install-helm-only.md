@@ -38,6 +38,9 @@ helm install virtrigaud virtrigaud/virtrigaud \
 
 The chart installs a pre-install hook Job that applies the CRDs with server-side apply (see [Automatic CRD Upgrades](helm-crd-upgrades.md)), the manager Deployment and its RBAC, and the reserved-keys admission policy. It does **not** deploy any provider pod.
 
+!!! note "Repository moved"
+    The source repository is now [github.com/virtrigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud). The Helm repository and image paths on this page are those of v0.4.2 and keep working. For releases from v0.4.3 on, use the Helm repository `https://virtrigaud.github.io/virtrigaud` and images under `ghcr.io/virtrigaud/virtrigaud/`. The old Helm repository (`https://projectbeskar.github.io/virtrigaud`) serves releases only up to v0.4.2.
+
 !!! note "Providers are created from Provider CRs"
     Provider pods are deployed by the manager from `Provider` custom resources
     (see the [Quickstart](index.md#step-3-configure-a-provider)). The chart can
@@ -133,8 +136,8 @@ checkout of the release tag), or the manager stays unready.
 | `manager.clientQPS`, `manager.clientBurst` | `20`, `40` | Client-side rate limits of the manager's own Kubernetes API requests, per REST client (`--client-qps`, `--client-burst`; added in v0.4.2). Not API-server limits. Raise them only if VM creation bursts wait on the manager's client, and raise `manager.resources.limits.cpu` with them. Zero, negative and non-numeric values fail the chart render. |
 | `crdUpgrade.enabled` | `true` | Applies the CRDs in a pre-install and pre-upgrade hook Job. |
 
-The complete list is in the chart's [`values.yaml`](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/charts/virtrigaud/values.yaml)
-and [README](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/charts/virtrigaud/README.md).
+The complete list is in the chart's [`values.yaml`](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/charts/virtrigaud/values.yaml)
+and [README](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/charts/virtrigaud/README.md).
 
 ## Verify Installation
 

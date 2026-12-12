@@ -5,7 +5,7 @@
 # Generate the gRPC API reference page from provider.proto.
 #
 # Usage: tools/gen-proto-docs.sh [VIRTRIGAUD_DIR]
-#   VIRTRIGAUD_DIR  checkout of projectbeskar/virtrigaud (default: ./virtrigaud)
+#   VIRTRIGAUD_DIR  checkout of virtrigaud/virtrigaud (default: ./virtrigaud)
 #
 # Writes src/references/grpc-api.md. The page is purely generated: the
 # hand-written explanation lives in src/references/grpc-api-guide.md, which

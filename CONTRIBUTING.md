@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # Contributing to the VirtRigaud documentation
 
 This repository holds the source of the VirtRigaud documentation site. The
-operator code lives in [projectbeskar/virtrigaud](https://github.com/projectbeskar/virtrigaud).
+operator code lives in [virtrigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud).
 
 - **Contributing to the operator or the docs content**: read the
   [Contributing guide](src/development/contributing.md) (published on the site
@@ -29,4 +29,4 @@ operator code lives in [projectbeskar/virtrigaud](https://github.com/projectbesk
   rather than editing them.
 
 Report documentation errors as issues on this repository. Report bugs in the
-operator itself in the [main repository](https://github.com/projectbeskar/virtrigaud/issues).
+operator itself in the [main repository](https://github.com/virtrigaud/virtrigaud/issues).

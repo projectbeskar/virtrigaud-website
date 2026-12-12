@@ -16,7 +16,7 @@ The VirtRigaud Helm chart applies its CRDs on `helm install` **and** `helm upgra
     v0.4.1 has **no CRD schema change** (only the `description` texts of the CRDs differ, so `kubectl explain` shows corrected text) and no RBAC or `values.yaml` change beyond comments. The roll order is the same (CRDs, manager, providers), and `helm upgrade --version 0.4.1` re-tags the images. See [What changes on upgrade from v0.4.0 to v0.4.1](#what-changes-on-upgrade-from-v040-to-v041), and the [Upgrade Guide](../operations/upgrade.md#upgrading-from-v040-to-v041) for the actions it needs before you roll the Proxmox and libvirt providers.
 
 !!! warning "Upgrading from v0.3.11"
-    v0.4.0 has a required order (CRDs, then cross-namespace grants, then the manager, then the providers) and several breaking changes. Read the [Upgrade Guide](../operations/upgrade.md) and the [release notes](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/docs/upgrading.md) before running `helm upgrade`.
+    v0.4.0 has a required order (CRDs, then cross-namespace grants, then the manager, then the providers) and several breaking changes. Read the [Upgrade Guide](../operations/upgrade.md) and the [release notes](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/docs/upgrading.md) before running `helm upgrade`.
 
 ## What changes on upgrade from v0.4.1 to v0.4.2
 

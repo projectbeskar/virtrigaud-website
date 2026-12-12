@@ -4,10 +4,10 @@
 site_name: VirtRigaud Documentation
 site_description: Kubernetes operator for managing virtual machines across multiple hypervisors
 site_author: William Rizzo, Erick Bourgeois, VirtRigaud Contributors
-site_url: https://projectbeskar.github.io/virtrigaud/
+site_url: https://virtrigaud.io/
 
-repo_name: projectbeskar/virtrigaud
-repo_url: https://github.com/projectbeskar/virtrigaud
+repo_name: virtrigaud/virtrigaud
+repo_url: https://github.com/virtrigaud/virtrigaud
 # The pages live in the website repository, not in repo_url (the project).
 edit_uri: https://github.com/projectbeskar/virtrigaud-website/edit/main/src/
 
@@ -50,7 +50,7 @@ extra:
   #   provider: mike
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/projectbeskar/virtrigaud
+      link: https://github.com/virtrigaud/virtrigaud
     # NOTE: no Slack channel exists for VirtRigaud; do not add one.
     # PR #9 + Phase 7 confirmed this; use GitHub Issues/Discussions instead.
 

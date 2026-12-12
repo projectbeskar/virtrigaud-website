@@ -51,7 +51,7 @@ jobs:
       - name: Checkout VirtRigaud repository
         uses: actions/checkout@v6
         with:
-          repository: projectbeskar/virtrigaud
+          repository: virtrigaud/virtrigaud
           path: virtrigaud
           # Release tag selected above (input or VIRTRIGAUD_VERSION).
           ref: ${{ steps.virtrigaud.outputs.ref }}

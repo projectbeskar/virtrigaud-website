@@ -51,6 +51,9 @@ reserved-keys `ValidatingAdmissionPolicy`. Admission webhooks are **off** by
 default (`webhooks.enabled=false`); see [Helm installation](install-helm-only.md#admission-webhooks)
 before turning them on.
 
+!!! note "Repository moved"
+    The source repository is now [github.com/virtrigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud). The Helm repository and image paths on this page are those of v0.4.2 and keep working. For releases from v0.4.3 on, use the Helm repository `https://virtrigaud.github.io/virtrigaud` and images under `ghcr.io/virtrigaud/virtrigaud/`. The old Helm repository (`https://projectbeskar.github.io/virtrigaud`) serves releases only up to v0.4.2.
+
 !!! note "Providers are created from Provider CRs"
     You do not enable providers with Helm flags. Create a `Provider` resource
     (Step 3) and the manager deploys the provider pod for it. The chart's own
@@ -78,7 +81,7 @@ resource names differ from the Helm chart (the Deployment is
 image, and apply server-side because the CRDs are too large for client-side apply:
 
 ```bash
-git clone --branch v0.4.2 https://github.com/projectbeskar/virtrigaud.git
+git clone --branch v0.4.2 https://github.com/virtrigaud/virtrigaud.git
 cd virtrigaud
 (cd config/manager && kustomize edit set image controller=ghcr.io/projectbeskar/virtrigaud/manager:v0.4.2)
 kubectl create namespace virtrigaud-system
@@ -281,7 +284,7 @@ kubectl get providers
     "own namespace only", `{}` means "every namespace". A refused reference leaves the VM
     at `Ready=False`, reason `ConsumerNotAllowed`. The examples on this page keep
     everything in `default`, so no selector is needed. See
-    [Cross-namespace references](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/docs/cross-namespace-references.md).
+    [Cross-namespace references](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/docs/cross-namespace-references.md).
 
 ## Step 4: Create a VM Class
 
@@ -574,4 +577,4 @@ kubectl delete namespace virtrigaud-system
 3. Check manager logs: `kubectl logs -n virtrigaud-system deployment/virtrigaud-manager`
 4. Check provider logs: `kubectl logs -n <provider namespace> -l app.kubernetes.io/name=virtrigaud-provider,app.kubernetes.io/instance=<provider name>` (a libvirt create that fails with `refusing to stage cloud-init data` means the seed directory on the host is missing or not private, see Step 3).
 5. Check the circuit breaker: `curl -s http://localhost:8080/metrics | grep circuit_breaker_state`
-6. File an issue: [github.com/projectbeskar/virtrigaud/issues](https://github.com/projectbeskar/virtrigaud/issues)
+6. File an issue: [github.com/virtrigaud/virtrigaud/issues](https://github.com/virtrigaud/virtrigaud/issues)

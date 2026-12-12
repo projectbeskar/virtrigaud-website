@@ -73,10 +73,10 @@ kubectl get providers -A
 ### Mock Provider
 
 - **Image:** none published. Build it from source with `make build-provider-mock` (binary) or `cmd/provider-mock/Dockerfile` (image). The release workflow publishes images for the manager, the vSphere, libvirt and Proxmox providers and the `kubectl` helper only.
-- **Repository:** [https://github.com/projectbeskar/virtrigaud](https://github.com/projectbeskar/virtrigaud)
+- **Repository:** [https://github.com/virtrigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud)
 - **Maturity:** stable
 - **Tags:** testing, development, demo
-- **Source:** [`internal/providers/mock`](https://github.com/projectbeskar/virtrigaud/tree/v0.4.2/internal/providers/mock) and [`cmd/provider-mock`](https://github.com/projectbeskar/virtrigaud/tree/v0.4.2/cmd/provider-mock) (no separate documentation page)
+- **Source:** [`internal/providers/mock`](https://github.com/virtrigaud/virtrigaud/tree/v0.4.2/internal/providers/mock) and [`cmd/provider-mock`](https://github.com/virtrigaud/virtrigaud/tree/v0.4.2/cmd/provider-mock) (no separate documentation page)
 
 The mock provider is perfect for:
 - Testing VirtRigaud functionality
@@ -90,7 +90,7 @@ The mock provider is perfect for:
 ### vSphere Provider
 
 - **Image:** `ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2`
-- **Repository:** [https://github.com/projectbeskar/virtrigaud](https://github.com/projectbeskar/virtrigaud)
+- **Repository:** [https://github.com/virtrigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud)
 - **Maturity:** beta
 - **Tags:** vmware, vsphere, enterprise
 - **Documentation:** [vSphere provider](../providers/vsphere.md)
@@ -100,7 +100,7 @@ The vSphere provider enables VirtRigaud to manage VMware vSphere environments, i
 - Power operations (on, off, restart, suspend)
 - Snapshot management, including memory snapshots of a powered-on VM
 - VM cloning (full and linked) and templates
-- Image preparation: an OVA/OVF source is imported into vCenter as a template, named and verified by the `VMImage` identity (since v0.4.0, [ADR-0009](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/docs/adr/0009-prepared-image-artifact-identity.md))
+- Image preparation: an OVA/OVF source is imported into vCenter as a template, named and verified by the `VMImage` identity (since v0.4.0, [ADR-0009](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/docs/adr/0009-prepared-image-artifact-identity.md))
 - Disk export and import (`vmdk`, `qcow2`, `raw`) for cross-hypervisor migration over PVC, S3 and NFS
 - Resource allocation and configuration
 
@@ -125,7 +125,7 @@ Then create the `Provider` shown in [Installing a Provider](#installing-a-provid
 ### Libvirt Provider
 
 - **Image:** `ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2`
-- **Repository:** [https://github.com/projectbeskar/virtrigaud](https://github.com/projectbeskar/virtrigaud)
+- **Repository:** [https://github.com/virtrigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud)
 - **Maturity:** beta (clustered topology: experimental)
 - **Tags:** libvirt, kvm, qemu, open-source
 - **Documentation:** [Libvirt provider](../providers/libvirt.md)
@@ -140,7 +140,7 @@ The libvirt provider manages KVM/QEMU virtual machines through libvirt over SSH 
 - Cloud-init seeds built private (`0600`) in a dedicated directory on the host (since v0.4.0)
 
 !!! warning "Linked clones are disabled"
-    Since v0.4.0 a `VMClone` with `type: LinkedClone` through a libvirt provider fails with `LinkedCloneUnsupported`: a linked clone reads its source VM's live disk, and powering the source on corrupts the clone. The provider reports `supportsLinkedClones: false`. Use `FullClone` (the default). Clone is implemented for full clones ([#153](https://github.com/projectbeskar/virtrigaud/issues/153)); the previous "Clone unimplemented" limitation no longer applies.
+    Since v0.4.0 a `VMClone` with `type: LinkedClone` through a libvirt provider fails with `LinkedCloneUnsupported`: a linked clone reads its source VM's live disk, and powering the source on corrupts the clone. The provider reports `supportsLinkedClones: false`. Use `FullClone` (the default). Clone is implemented for full clones ([#153](https://github.com/virtrigaud/virtrigaud/issues/153)); the previous "Clone unimplemented" limitation no longer applies.
 
 **Prerequisites:**
 - A host running `libvirtd` with KVM, reachable over SSH from the provider pod
@@ -160,12 +160,12 @@ New in v0.4.0: a `Provider` with `spec.topology: cluster` fronts several bare li
 - A clustered provider runs a single replica with the `Recreate` strategy, so a rollout is a short outage. A delete waits while any host of the Provider is unreachable (`DeleteBlocked`); `virtrigaud.io/force-delete` and `virtrigaud.io/orphan-on-delete` still release it.
 - Not yet supported on a clustered provider: linked clones, image preparation (`ImagePrepare`), and host-to-host migration.
 
-See the example manifests `provider-libvirt-clustered.yaml`, `hostpool-clustered.yaml` and `host-libvirt-clustered-first-vm.yaml` in the [`examples/`](https://github.com/projectbeskar/virtrigaud/tree/v0.4.2/examples) directory of the main repository, and [Clustered provider inventory](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/docs/clustered-provider-inventory.md) for the full design.
+See the example manifests `provider-libvirt-clustered.yaml`, `hostpool-clustered.yaml` and `host-libvirt-clustered-first-vm.yaml` in the [`examples/`](https://github.com/virtrigaud/virtrigaud/tree/v0.4.2/examples) directory of the main repository, and [Clustered provider inventory](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/docs/clustered-provider-inventory.md) for the full design.
 
 ### Proxmox Provider
 
 - **Image:** `ghcr.io/projectbeskar/virtrigaud/provider-proxmox:v0.4.2`
-- **Repository:** [https://github.com/projectbeskar/virtrigaud](https://github.com/projectbeskar/virtrigaud)
+- **Repository:** [https://github.com/virtrigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud)
 - **Maturity:** beta
 - **Tags:** proxmox, pve, kvm, open-source
 - **Documentation:** [providers/proxmox.md](../providers/proxmox.md)
@@ -210,7 +210,7 @@ kubectl get provider vsphere-prod -o jsonpath='{.status.reportedCapabilities}' |
 
 ## Capability Profiles
 
-The provider SDK ([`sdk/provider/capabilities`](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/sdk/provider/capabilities/capabilities.go)) groups its capability flags into five profiles. A profile is satisfied when the provider has **all** of its flags. The profiles are a convenience of the SDK (`Manager.SupportsProfile`); the manager reads the individual flags from `status.reportedCapabilities`, not a profile name.
+The provider SDK ([`sdk/provider/capabilities`](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/sdk/provider/capabilities/capabilities.go)) groups its capability flags into five profiles. A profile is satisfied when the provider has **all** of its flags. The profiles are a convenience of the SDK (`Manager.SupportsProfile`); the manager reads the individual flags from `status.reportedCapabilities`, not a profile name.
 
 | Profile | Capability flags |
 |---------|------------------|
@@ -238,7 +238,7 @@ The VirtRigaud Conformance Test Suite (VCTS) is meant to be run against a deploy
 # Install the VCTS tool
 # `go install ...@latest` is refused (replace directives in go.mod): build from a checkout or
 # download the vcts-<os>-<arch> binary from the GitHub release
-git clone --branch v0.4.2 https://github.com/projectbeskar/virtrigaud.git
+git clone --branch v0.4.2 https://github.com/virtrigaud/virtrigaud.git
 cd virtrigaud && go build -o vcts ./cmd/vcts
 
 # Validate the specification files
@@ -274,7 +274,7 @@ The `publish` command will:
 
 `publish` only writes the local catalog file; it does not open the pull request. See the [CLI Tools Reference](cli-tools.md#publish-publishing).
 
-See [`cmd/vrtg-provider/publish.go`](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/cmd/vrtg-provider/publish.go) for the full flag list.
+See [`cmd/vrtg-provider/publish.go`](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/cmd/vrtg-provider/publish.go) for the full flag list.
 
 !!! note "Dry-run first"
     Add `--dry-run` to see what the catalog entry would look like without writing any files.
@@ -310,16 +310,16 @@ The following security guides apply to all providers deployed in v0.4.2:
 
 | Guide | Path | Summary |
 |-------|------|---------|
-| mTLS between manager and provider | [`providers/security/mtls.md`](../providers/security/mtls.md) | Manager-to-provider gRPC is mutually authenticated TLS by default since v0.3.7 ([#147](https://github.com/projectbeskar/virtrigaud/issues/147), [#148](https://github.com/projectbeskar/virtrigaud/issues/148)); a provider pod without TLS material fails closed unless plaintext is explicitly opted into. |
+| mTLS between manager and provider | [`providers/security/mtls.md`](../providers/security/mtls.md) | Manager-to-provider gRPC is mutually authenticated TLS by default since v0.3.7 ([#147](https://github.com/virtrigaud/virtrigaud/issues/147), [#148](https://github.com/virtrigaud/virtrigaud/issues/148)); a provider pod without TLS material fails closed unless plaintext is explicitly opted into. |
 | Network Policies | [`providers/security/network-policies.md`](../providers/security/network-policies.md) | Kubernetes NetworkPolicy manifests to restrict provider pod egress. |
 | External Secrets | [`providers/security/external-secrets.md`](../providers/security/external-secrets.md) | Integrate with External Secrets Operator to avoid storing hypervisor credentials directly in Kubernetes Secrets. |
 | Bearer Token Auth | [`providers/security/bearer-token.md`](../providers/security/bearer-token.md) | Hypervisor API tokens (Proxmox) and the SDK's optional gRPC bearer-token middleware for external providers. The in-tree manager authenticates with mTLS and does not send a bearer token. |
 
 ## Community and Support
 
-- **Documentation:** [VirtRigaud Provider Docs](https://projectbeskar.github.io/virtrigaud/providers/)
-- **Issues:** [GitHub Issues](https://github.com/projectbeskar/virtrigaud/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/projectbeskar/virtrigaud/discussions)
+- **Documentation:** [VirtRigaud Provider Docs](https://virtrigaud.io/providers/)
+- **Issues:** [GitHub Issues](https://github.com/virtrigaud/virtrigaud/issues)
+- **Discussions:** [GitHub Discussions](https://github.com/virtrigaud/virtrigaud/discussions)
 
 ## Versioning and Compatibility
 

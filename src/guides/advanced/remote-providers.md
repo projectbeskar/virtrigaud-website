@@ -198,7 +198,7 @@ spec:
       kubernetes.io/metadata.name: team-a      # unset: own namespace only; {}: every namespace
 ```
 
-A reference from a namespace the selector does not match is refused with `Ready=False` / `ConsumerNotAllowed`, and no provider call is made. Each object grants for itself: sharing a Provider does not share its VMClasses or VMImages. **Sharing a Provider shares everything its credentials can reach** (a tenant can write its own `VMImage` naming any template or image file the account can read): share only with namespaces trusted with that, and scope the hypervisor account accordingly. See [`shared-provider-consumer-namespaces.yaml`](../../examples/shared-provider-consumer-namespaces.yaml) and [Cross-namespace references](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/docs/cross-namespace-references.md).
+A reference from a namespace the selector does not match is refused with `Ready=False` / `ConsumerNotAllowed`, and no provider call is made. Each object grants for itself: sharing a Provider does not share its VMClasses or VMImages. **Sharing a Provider shares everything its credentials can reach** (a tenant can write its own `VMImage` naming any template or image file the account can read): share only with namespaces trusted with that, and scope the hypervisor account accordingly. See [`shared-provider-consumer-namespaces.yaml`](../../examples/shared-provider-consumer-namespaces.yaml) and [Cross-namespace references](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/docs/cross-namespace-references.md).
 
 ## Clustered topology (experimental)
 
@@ -214,7 +214,7 @@ The controller keeps the finalizer `provider.infra.virtrigaud.io/in-use` on ever
 - **Delete the VMs, and wait for them to go, before deleting their namespace.** Deleting a namespace removes the provider Deployment too; a VM deleted afterwards is held with `ProviderUnavailable` and the Provider shows `ProviderInUseRuntimeNotKept` until you force-delete or the VMs are gone.
 - Delete VMs and Providers before removing the manager, or nothing releases the finalizer.
 
-See [VM provider binding](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/docs/vm-provider-binding.md#deleting-a-provider) for the details and the rollback procedure.
+See [VM provider binding](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/docs/vm-provider-binding.md#deleting-a-provider) for the details and the rollback procedure.
 
 ## Security model
 
@@ -243,7 +243,7 @@ The provider gRPC service (`provider.v1.Provider`, `proto/provider/v1/provider.p
 | Migration | `ExportDisk`, `ImportDisk`, `GetDiskInfo`, `DeleteStagedDisk`, `DeleteLandedDisk` |
 | Inventory and ownership | `ListVMs`, `TransferOwner`, `ListHosts`, `GetHostInfo` |
 
-An RPC a provider does not implement answers `Unimplemented`, and what a provider supports is reported by `GetCapabilities` into `Provider.status.reportedCapabilities`. Error handling: the manager retries transient failures with backoff, a per-Provider circuit breaker stops calls to a provider that keeps failing (definite per-VM refusals do not count toward it), and a call whose outcome was lost is held rather than repeated ([Provider calls whose outcome was lost](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/docs/provider-call-outcomes.md)).
+An RPC a provider does not implement answers `Unimplemented`, and what a provider supports is reported by `GetCapabilities` into `Provider.status.reportedCapabilities`. Error handling: the manager retries transient failures with backoff, a per-Provider circuit breaker stops calls to a provider that keeps failing (definite per-VM refusals do not count toward it), and a call whose outcome was lost is held rather than repeated ([Provider calls whose outcome was lost](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/docs/provider-call-outcomes.md)).
 
 ## Observability
 

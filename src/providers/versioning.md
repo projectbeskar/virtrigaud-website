@@ -65,7 +65,7 @@ Releases land on a "ship when ready" cadence; the project does not commit to a f
 | soak | Candidates are deployed against real hypervisors and exercised. Each finding goes back to `main` for a fix and a new candidate. |
 | final | Tag promoted to its production name (for example `v0.4.2`) and shipped to the Helm repo. |
 
-Track record: v0.3.3 took four candidates; v0.3.5 and v0.3.6 one each (v0.3.6 caught three HIGH-severity OpenTelemetry CVEs at the scan gate and was re-cut); v0.4.0 took nine (`rc3` was tagged but its release run was stopped by the image scan, so no `rc3` was published); v0.4.1 took three, and ships the code of the third; v0.4.2 took two (rc2 fixed a regression found while qualifying rc1, [#472](https://github.com/projectbeskar/virtrigaud/issues/472)), and ships the code of the second.
+Track record: v0.3.3 took four candidates; v0.3.5 and v0.3.6 one each (v0.3.6 caught three HIGH-severity OpenTelemetry CVEs at the scan gate and was re-cut); v0.4.0 took nine (`rc3` was tagged but its release run was stopped by the image scan, so no `rc3` was published); v0.4.1 took three, and ships the code of the third; v0.4.2 took two (rc2 fixed a regression found while qualifying rc1, [#472](https://github.com/virtrigaud/virtrigaud/issues/472)), and ships the code of the second.
 
 If you are choosing a version for production, prefer the latest final tag, and read the [Upgrade Guide](../operations/upgrade.md) before moving across a minor.
 
@@ -152,8 +152,8 @@ If you operate VirtRigaud in a regulated environment, pin to a specific patch an
 
 ## Where to track releases
 
-- **Releases**: [github.com/projectbeskar/virtrigaud/releases](https://github.com/projectbeskar/virtrigaud/releases) — every final tag has release notes pointing to the `CHANGELOG.md` block.
-- **Changelog**: [`CHANGELOG.md`](https://github.com/projectbeskar/virtrigaud/blob/main/CHANGELOG.md) — every change since v0.1.0 with author attribution.
+- **Releases**: [github.com/virtrigaud/virtrigaud/releases](https://github.com/virtrigaud/virtrigaud/releases) — every final tag has release notes pointing to the `CHANGELOG.md` block.
+- **Changelog**: [`CHANGELOG.md`](https://github.com/virtrigaud/virtrigaud/blob/main/CHANGELOG.md) — every change since v0.1.0 with author attribution.
 - **Roadmap**: tracked in GitHub issues and labels; no separate roadmap document.
 
 ## Choosing a version

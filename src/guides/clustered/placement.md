@@ -20,8 +20,8 @@ VM, and what to do when no host fits.
 ## What the scheduler decides
 
 The scheduler is a pure function in
-[`internal/scheduler`](https://github.com/projectbeskar/virtrigaud/tree/v0.4.2/internal/scheduler).
-The [VirtualMachine controller](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/internal/controller/virtualmachine_controller.go)
+[`internal/scheduler`](https://github.com/virtrigaud/virtrigaud/tree/v0.4.2/internal/scheduler).
+The [VirtualMachine controller](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/internal/controller/virtualmachine_controller.go)
 gathers its inputs on the create path:
 
 | Input | Where it comes from |
@@ -160,7 +160,7 @@ resize sent. If not, nothing is sent, the VM keeps running at its current size, 
 retried after 30 seconds, 1 minute, then every 2 minutes. If you withdraw such a
 refused resize (set the spec back to the current size), the
 `Reconfiguring=False/InsufficientHostCapacity` condition stays until the next
-resize ([issue #473](https://github.com/projectbeskar/virtrigaud/issues/473)). It
+resize ([issue #473](https://github.com/virtrigaud/virtrigaud/issues/473)). It
 is stale: nothing is reserved or retried for it, and the phase, `Ready` and the
 capacity accounting are not affected. A **shrink** of a
 running VM is applied only while it is powered off
@@ -255,7 +255,7 @@ every manager and provider process that might have sent or received a
 host, and that the domain's vCPUs and maximum memory are no more than its
 recorded size. VirtRigaud cannot check this for you. A safe recovery mechanism
 is tracked in
-[issue #468](https://github.com/projectbeskar/virtrigaud/issues/468).
+[issue #468](https://github.com/virtrigaud/virtrigaud/issues/468).
 
 After a restart, a VM whose reservation covers its requested size has its
 `Reconfigure` sent again under it without a new admission. The libvirt
@@ -597,10 +597,10 @@ These are not scheduler rejections but appear on the VM's `Provisioning` or
   [Admissions inherited from an earlier manager](#admissions-inherited-from-an-earlier-manager).
 - A withdrawn resize can keep its reservation indefinitely, and v0.4.2 has no
   automatic recovery for it
-  ([issue #468](https://github.com/projectbeskar/virtrigaud/issues/468)); see
+  ([issue #468](https://github.com/virtrigaud/virtrigaud/issues/468)); see
   [above](#a-withdrawn-resize-can-keep-its-reservation-indefinitely).
 - A withdrawn refused resize keeps a stale `InsufficientHostCapacity`
   condition until the next resize; it reserves nothing
-  ([issue #473](https://github.com/projectbeskar/virtrigaud/issues/473)).
+  ([issue #473](https://github.com/virtrigaud/virtrigaud/issues/473)).
 - Placement decisions are serialized per Provider.
 - The scheduler does not consider firmware. A VMClass with `firmware: UEFI` or `securityProfile.secureBoot` needs an OVMF package on the host the VM is placed on; a VM placed on a host without one is refused (`ValidationError`) and is re-checked on that host (it keeps its pending host, and is never moved to another). Install the package on every host that can receive such a VM, or delete the VM. On a pool whose hosts have different OVMF packages, VMs of one VMClass can get different firmware builds. See [libvirt: firmware](../../providers/libvirt.md#firmware-secure-boot-and-platform-features).

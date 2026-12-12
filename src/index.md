@@ -156,10 +156,10 @@ This documentation covers **VirtRigaud v0.4.2**, the current release. The genera
 
 ### Recent Releases
 
-- **v0.4.2** — *Control-plane scalability, clustered admission safety and Provider fault isolation.* A patch release of v0.4.1; changes no API field's meaning and no gRPC message; adds the optional `VirtualMachine` status field `status.placement.resizeReservation` and two manager flags. It ships the code of v0.4.2-rc2. [Release notes](https://github.com/projectbeskar/virtrigaud/releases/tag/v0.4.2).
+- **v0.4.2** — *Control-plane scalability, clustered admission safety and Provider fault isolation.* A patch release of v0.4.1; changes no API field's meaning and no gRPC message; adds the optional `VirtualMachine` status field `status.placement.resizeReservation` and two manager flags. It ships the code of v0.4.2-rc2. [Release notes](https://github.com/virtrigaud/virtrigaud/releases/tag/v0.4.2).
     - **Less control-plane load.** Running VMs are polled every 2 minutes (5 when powered off) instead of every 10 seconds, unchanged status is not rewritten, a provider connection is validated once instead of on every reconcile, a clustered Provider's VM counts and Host capacity are read from indexes instead of full scans, and a new VM is described as soon as its `Create` is recorded. The figures in the release notes come from a test environment with a fake provider and from microbenchmarks, not from production clusters.
     - **Admission safety on clustered Providers.** A placement is released only on evidence; an admitted resize-up is reserved durably (`status.placement.resizeReservation`, `Reconfiguring=True/ResizeReserved`) before it is sent and released only on a confirmed `Reconfigure`; an admission inherited from an earlier manager is checked again before it is executed (`InheritedAdmissionOverCapacity`); a VM whose size cannot be established is never counted at a guessed size. See [Clustered placement](guides/clustered/placement.md).
-    - **Fault isolation.** One VM's backend failures no longer open its Provider's circuit breaker and block the Provider's healthy VMs ([#472](https://github.com/projectbeskar/virtrigaud/issues/472), found while qualifying rc1 and fixed in rc2); a Provider that does not answer still opens it. The vSphere provider logs in to vCenter again on its own after an outage. See [Resilience](operations/resilience.md#circuit-breaker).
+    - **Fault isolation.** One VM's backend failures no longer open its Provider's circuit breaker and block the Provider's healthy VMs ([#472](https://github.com/virtrigaud/virtrigaud/issues/472), found while qualifying rc1 and fixed in rc2); a Provider that does not answer still opens it. The vSphere provider logs in to vCenter again on its own after an outage. See [Resilience](operations/resilience.md#circuit-breaker).
     - **Configurable client rate limits.** `--client-qps` and `--client-burst` (chart `manager.clientQPS`, `manager.clientBurst`), defaults unchanged at 20 and 40.
     - **Security update.** `golang.org/x/net` v0.62.0 in every Go module and binary (CVE-2026-78661, CVE-2026-97045; no vulnerable function reachable from VirtRigaud code); the CRD-hook image ships `kubectl` 1.35.10. Some findings remain: see [Security](operations/security.md#release-v042-dependency-and-image-findings).
     - **Rollback.** Do not roll back to v0.4.1 while a clustered VM holds a resize reservation, and roll the manager and the chart back together. See [Rolling back to v0.4.1](operations/upgrade.md#rolling-back-to-v041).
@@ -200,7 +200,7 @@ This documentation covers **VirtRigaud v0.4.2**, the current release. The genera
 - **v0.3.3** — Changelog organisation with versioned release headers.
 - **v0.2.3** — Provider feature parity: Reconfigure, Clone, TaskStatus, ConsoleURL.
 
-See [CHANGELOG.md](https://github.com/projectbeskar/virtrigaud/blob/main/CHANGELOG.md) for the complete version history.
+See [CHANGELOG.md](https://github.com/virtrigaud/virtrigaud/blob/main/CHANGELOG.md) for the complete version history.
 
 ## Provider Status
 
@@ -214,12 +214,12 @@ See [CHANGELOG.md](https://github.com/projectbeskar/virtrigaud/blob/main/CHANGEL
 
 ## Support
 
-- **GitHub Issues**: [github.com/projectbeskar/virtrigaud/issues](https://github.com/projectbeskar/virtrigaud/issues)
-- **Discussions**: [github.com/projectbeskar/virtrigaud/discussions](https://github.com/projectbeskar/virtrigaud/discussions)
+- **GitHub Issues**: [github.com/virtrigaud/virtrigaud/issues](https://github.com/virtrigaud/virtrigaud/issues)
+- **Discussions**: [github.com/virtrigaud/virtrigaud/discussions](https://github.com/virtrigaud/virtrigaud/discussions)
 
 ## Quick Links
 
-- [Main README](https://github.com/projectbeskar/virtrigaud#readme) - Project overview
-- [CHANGELOG](https://github.com/projectbeskar/virtrigaud/blob/main/CHANGELOG.md) - Version history
-- [Contributing](https://github.com/projectbeskar/virtrigaud/blob/main/CONTRIBUTING.md) - How to contribute
-- [License](https://github.com/projectbeskar/virtrigaud/blob/main/LICENSE) - Apache License 2.0
+- [Main README](https://github.com/virtrigaud/virtrigaud#readme) - Project overview
+- [CHANGELOG](https://github.com/virtrigaud/virtrigaud/blob/main/CHANGELOG.md) - Version history
+- [Contributing](https://github.com/virtrigaud/virtrigaud/blob/main/CONTRIBUTING.md) - How to contribute
+- [License](https://github.com/virtrigaud/virtrigaud/blob/main/LICENSE) - Apache License 2.0

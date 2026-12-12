@@ -126,8 +126,8 @@ cluster is required.
     CI. It is gated behind a `//go:build e2e` tag so that a default
     `go test ./...` does not try to start it, and `make test-e2e` passes
     `-tags=e2e`, so it runs the suite rather than zero tests
-    ([#146](https://github.com/projectbeskar/virtrigaud/issues/146), fixed in
-    [#164](https://github.com/projectbeskar/virtrigaud/pull/164)). The suite builds the manager image with
+    ([#146](https://github.com/virtrigaud/virtrigaud/issues/146), fixed in
+    [#164](https://github.com/virtrigaud/virtrigaud/pull/164)). The suite builds the manager image with
     `make docker-build IMG=...` and deploys with `make deploy IMG=...`, but the
     Makefile's image variable is `CONTROLLER_IMG`, so the image tag the suite
     loads into Kind and the tag the Makefile builds and deploys differ. Treat

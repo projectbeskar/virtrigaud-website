@@ -12,7 +12,7 @@ This guide covers building VirtRigaud from source and building the documentation
     `Dockerfile`, and `cmd/manager/main.go` + `build/Dockerfile.manager`. The two
     drifted: `make build` and `make docker-build` produced a binary missing
     metrics setup plus the VMSnapshot and VMMigration controllers (latent bug
-    [#113](https://github.com/projectbeskar/virtrigaud/issues/113)). v0.3.6
+    [#113](https://github.com/virtrigaud/virtrigaud/issues/113)). v0.3.6
     deletes the orphan entrypoint + root Dockerfile and redirects every Make
     target to the canonical pair below. **If you were relying on `cmd/main.go`
     or the root `Dockerfile` before v0.3.6, switch to the canonical paths.**
@@ -49,7 +49,7 @@ Dockerfile.
 
 ```bash
 # Clone the repository
-git clone https://github.com/projectbeskar/virtrigaud.git
+git clone https://github.com/virtrigaud/virtrigaud.git
 cd virtrigaud
 
 # Build the manager binary (canonical entrypoint).
@@ -145,7 +145,7 @@ See [Testing Locally](testing-locally.md) for what each layer covers.
 
 ## Corporate / banking deployments
 
-v0.3.6 ([PR #117](https://github.com/projectbeskar/virtrigaud/pull/117), part of
+v0.3.6 ([PR #117](https://github.com/virtrigaud/virtrigaud/pull/117), part of
 the H1 build-path consolidation) parametrised `build/Dockerfile.manager` so
 forks in environments that cannot pull from `docker.io` / `gcr.io` can point
 at internal mirrors without patching the Dockerfile. This is still the
@@ -506,7 +506,7 @@ which crd-ref-docs
 make install-crd-tools
 
 # Manually clone the pinned release and generate
-git clone --branch "$(cat VIRTRIGAUD_VERSION)" https://github.com/projectbeskar/virtrigaud.git
+git clone --branch "$(cat VIRTRIGAUD_VERSION)" https://github.com/virtrigaud/virtrigaud.git
 ./tools/gen-crd-docs.sh virtrigaud
 ```
 
@@ -515,4 +515,4 @@ git clone --branch "$(cat VIRTRIGAUD_VERSION)" https://github.com/projectbeskar/
 - [Contributing Guide](contributing.md) - How to contribute
 - [Testing Locally](testing-locally.md) - Run tests
 - [Provider Tutorial](../providers/tutorial.md) - Build a provider
-- [GitHub Repository](https://github.com/projectbeskar/virtrigaud) - Main project
+- [GitHub Repository](https://github.com/virtrigaud/virtrigaud) - Main project

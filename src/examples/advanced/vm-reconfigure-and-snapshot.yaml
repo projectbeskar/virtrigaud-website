@@ -13,7 +13,7 @@
 #   the VMClass MUST have cpuHotAddEnabled and/or memoryHotAddEnabled set to
 #   true, and the VM must have been CREATED with that class (headroom is
 #   provisioned at create time only). See the VMClass below and the Libvirt
-#   provider guide at https://projectbeskar.github.io/virtrigaud/providers/libvirt/
+#   provider guide at https://virtrigaud.io/providers/libvirt/
 #   for details.
 #   vSphere needs the same flags for a running VM (a change it cannot take is refused
 #   with ResizePendingPowerOff until the VM is powered off); Proxmox ignores them.

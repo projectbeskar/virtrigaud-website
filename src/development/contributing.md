@@ -13,7 +13,7 @@ provides guidelines and information for contributors.
 ### Prerequisites
 
 - **Go 1.26+** — required since
-  [#125](https://github.com/projectbeskar/virtrigaud/pull/125) (v0.3.6 bumped
+  [#125](https://github.com/virtrigaud/virtrigaud/pull/125) (v0.3.6 bumped
   the toolchain floor from 1.24.0 → 1.26.0; v0.4.2 builds on **1.26.10**). The
   repo's `go.mod` is the source of truth; CI uses `go-version-file: go.mod`
   so locally you should match.
@@ -26,7 +26,7 @@ provides guidelines and information for contributors.
 ### Clone and Setup
 
 ```bash
-git clone https://github.com/projectbeskar/virtrigaud.git
+git clone https://github.com/virtrigaud/virtrigaud.git
 cd virtrigaud
 
 # Build the manager once to bootstrap controller-gen + envtest dependencies
@@ -453,7 +453,7 @@ example.
 
 Dependency PRs are managed by Dependabot per the policy in
 `.github/dependabot.yml`
-([#135](https://github.com/projectbeskar/virtrigaud/pull/135)):
+([#135](https://github.com/virtrigaud/virtrigaud/pull/135)):
 
 - **Schedule**: weekly, Monday 09:00 America/Toronto
 - **Minor + patch bumps** for GitHub Actions: batched into a single grouped PR
@@ -548,9 +548,9 @@ development.
 
 ## Getting Help
 
-- **[GitHub Issues](https://github.com/projectbeskar/virtrigaud/issues)** — Bug reports and feature requests
-- **[GitHub Discussions](https://github.com/projectbeskar/virtrigaud/discussions)** — Questions and community support
-- **[Documentation](https://projectbeskar.github.io/virtrigaud/)** — Comprehensive guides
+- **[GitHub Issues](https://github.com/virtrigaud/virtrigaud/issues)** — Bug reports and feature requests
+- **[GitHub Discussions](https://github.com/virtrigaud/virtrigaud/discussions)** — Questions and community support
+- **[Documentation](https://virtrigaud.io/)** — Comprehensive guides
 
 ## Code of Conduct
 
@@ -572,4 +572,4 @@ Thank you for contributing to VirtRigaud.
 - [Build VirtRigaud locally](building-locally.md)
 - [Run tests](testing-locally.md)
 - [Develop a custom provider](../providers/tutorial.md)
-- [Join the community](https://github.com/projectbeskar/virtrigaud)
+- [Join the community](https://github.com/virtrigaud/virtrigaud)

@@ -6,7 +6,7 @@
 # Variables
 # Pinned versions of crd-ref-docs, buf and protoc-gen-doc (shared with CI).
 include tools/tool-versions.env
-VIRTRIGAUD_REPO ?= https://github.com/projectbeskar/virtrigaud.git
+VIRTRIGAUD_REPO ?= https://github.com/virtrigaud/virtrigaud.git
 VIRTRIGAUD_DIR ?= virtrigaud
 # Release tag of VirtRigaud the reference pages are generated from (pinned in VIRTRIGAUD_VERSION).
 VIRTRIGAUD_VERSION ?= $(shell cat VIRTRIGAUD_VERSION)
