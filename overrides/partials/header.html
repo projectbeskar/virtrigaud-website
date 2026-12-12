@@ -1,0 +1,23 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+
+  One header for the product pages and the documentation.
+-#}
+{% macro logo() %}
+  <img class="on-light" src="{{ 'design/logos/virtrigaud-inline-light.svg' | url }}" alt="VirtRigaud" width="134" height="32">
+  <img class="on-dark" src="{{ 'design/logos/virtrigaud-inline-dark.svg' | url }}" alt="VirtRigaud" width="134" height="32">
+{% endmacro %}
+{% if not page or not page.toc %}<a class="md-skip" href="#content">Skip to content</a>{% endif %}
+<header class="md-header top" data-md-component="header">
+  <div class="top-in">
+    <a class="brand" href="{{ 'index.md' | to }}" aria-label="VirtRigaud home" data-md-component="logo">{{ logo() }}</a>
+    <nav class="site-links" aria-label="Site">{% include "partials/site-links.html" %}</nav>
+    <div class="top-actions">
+      <label class="vr-btn vr-btn--secondary vr-btn--sm open-search" for="__search" role="button" tabindex="0">Search</label>
+      {% include "partials/search.html" %}
+      <button class="vr-btn vr-btn--secondary vr-btn--sm" type="button" data-theme-toggle>Dark theme</button>
+      <label class="vr-btn vr-btn--secondary vr-btn--sm open-drawer" for="__drawer" role="button" tabindex="0">Menu</label>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,19 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+{% extends "product.html" %}
+{% from "partials/macros.html" import term, head %}
+{% block htmltitle %}<title>Page not found · VirtRigaud</title>{% endblock %}
+{% block body %}
+<div class="hero hero--page">
+  {% set crop = "380 60 520 300" %}{% include "partials/strata.html" %}
+  <div class="wrap"><div class="hero-copy">
+    <span class="vr-overline">404</span>
+    <h1 class="vr-display">This page is not here</h1>
+    <p class="vr-lead">It may have moved when the documentation was rewritten. Search for it, or start from one of these.</p>
+    <div class="actions"><a class="vr-btn vr-btn--primary vr-btn--lg" href="{{ 'docs/index.md' | to }}">Open the docs</a>
+    <a class="vr-btn vr-btn--secondary vr-btn--lg" href="{{ 'index.md' | to }}">Go to the homepage</a></div>
+  </div></div>
+</div>
+{% endblock %}

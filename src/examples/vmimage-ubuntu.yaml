@@ -1,21 +1,17 @@
 # Copyright (c) 2026 VirtRigaud Creators
 # SPDX-License-Identifier: Apache-2.0
 
+# A vSphere VM image that points at an existing template.
+# Change templateName to the name of the template in your vCenter inventory.
+# With onMissing: Fail, a VM that uses the image fails if the template is absent.
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VMImage
 metadata:
-  name: ubuntu-22-template
+  name: ubuntu-24
   namespace: default
 spec:
   source:
     vsphere:
-      # Must name a real vSphere template (config.template=true), matched exactly
-      # in the Provider's default datacenter, or give its inventory path
-      # (e.g. "/DC1/vm/templates/tmpl-ubuntu-22.04-cloudimg"). A regular VM is
-      # never cloned. See docs/vm-ownership.md.
-      templateName: "tmpl-ubuntu-22.04-cloudimg"
-  metadata:
-    description: "Ubuntu 22.04 LTS cloud image"
-    version: "22.04"
+      templateName: tmpl-ubuntu-24.04-cloudimg
   prepare:
     onMissing: Fail

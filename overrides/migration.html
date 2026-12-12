@@ -1,0 +1,83 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+{% extends "product.html" %}
+{% from "partials/macros.html" import term, head %}
+{% block body %}
+<div class="hero hero--page">
+  {% set crop = "380 60 520 300" %}{% include "partials/strata.html" %}
+  <div class="wrap"><div class="hero-copy">
+    <span class="vr-overline">Migration</span>
+    <h1 class="vr-display">Change hypervisor, keep the VM</h1>
+    <p class="vr-lead">A VMMigration copies a VM's disk to another provider and creates a new VM from it, powered off unless you ask. The original stays where it is until you say otherwise.</p>
+    <div class="actions"><a class="vr-btn vr-btn--primary vr-btn--lg" href="{{ 'docs/migration/index.md' | to }}">Migrate a VM</a></div>
+  </div></div>
+</div>
+
+<section class="band band--raised"><div class="wrap">
+  <div class="band-head">{{ head("The path", "Out, across, and in") }}
+    <p>The disk leaves the source as a file, waits in storage you control, and lands on the target in the format it needs.</p></div>
+  <div class="stack">
+    {% include "partials/migration-phases.html" %}
+    <div class="flow">
+      <div><span class="n">Exporting</span><h3 class="vr-h3">The source writes the disk</h3><p>The source provider sends the primary disk to your S3 bucket or NFS export. The manager never carries the data.</p></div>
+      <div><span class="n">Importing</span><h3 class="vr-h3">The target converts it</h3><p>The target provider checks the image and converts it: qcow2, raw or VMDK, whichever its storage uses.</p></div>
+      <div><span class="n">Validating-Target</span><h3 class="vr-h3">A new VM is created</h3><p>The target provider makes a VM from the disk, and a VirtualMachine describes it. The migration is Ready only when that VM is.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap split">
+  <div class="stack">
+    <div class="band-head">{{ head("The resource", "Source, target, storage") }}
+      <p>The same resource describes every direction: which VM, which provider, and where the disk waits in between.</p></div>
+    <ul class="points">
+      <li><strong>The source is kept</strong><span>Nothing deletes the original VM unless you set deleteAfterMigration. It is your way back.</span></li>
+      <li><strong>The disk is checked</strong><span>On S3 a SHA-256 travels with the disk, and a mismatch fails the migration. NFS has no byte checksum.</span></li>
+      <li><strong>It cleans up</strong><span>The staged copy and the snapshot it took are removed when the target is ready. On NFS, vSphere leaves an empty file.</span></li>
+      <li><strong>It tells you what it waits for</strong><span>A migration that is held keeps its phase and names the cause. It starts again only if you set a retry policy.</span></li>
+    </ul>
+  </div>
+  {% call term("app-01-to-vsphere.yaml") %}<span class="k">apiVersion</span>: infra.virtrigaud.io/v1beta1
+<span class="k">kind</span>: VMMigration
+<span class="k">metadata</span>:
+  <span class="k">name</span>: app-01-to-vsphere
+<span class="k">spec</span>:
+  <span class="k">source</span>:
+    <span class="k">vmRef</span>:
+      <span class="k">name</span>: app-01
+    <span class="k">powerOffBeforeMigration</span>: true
+  <span class="k">target</span>:
+    <span class="k">name</span>: app-01-vsphere
+    <span class="k">providerRef</span>:
+      <span class="k">name</span>: vsphere-prod
+    <span class="k">classRef</span>:
+      <span class="k">name</span>: web-tier
+    <span class="k">networks</span>:
+      - <span class="k">name</span>: primary
+        <span class="k">networkRef</span>:
+          <span class="k">name</span>: corp-net
+  <span class="k">storage</span>:
+    <span class="k">type</span>: s3
+    <span class="k">s3</span>:
+      <span class="k">bucket</span>: vm-migrations
+      <span class="k">endpoint</span>: https://s3.example.com
+      <span class="k">usePathStyle</span>: true
+      <span class="k">credentialsSecretRef</span>:
+        <span class="k">name</span>: s3-migration-credentials{% endcall %}
+</div></section>
+
+<section class="band band--raised"><div class="wrap">
+  <div class="band-head">{{ head("Before you plan", "What it does not do") }}
+    <p>Read these first. They decide whether a migration fits your window.</p></div>
+  <div class="cells">
+    <div><h3 class="vr-h3">It is not live</h3><p>Power the guest off while the disk moves. Plan for downtime that grows with the size of the disk.</p></div>
+    <div><h3 class="vr-h3">One disk</h3><p>Only the primary disk is copied. Move data on other disks yourself.</p></div>
+    <div><h3 class="vr-h3">30 minutes a step</h3><p>Each export and each import must finish in 30 minutes. Try a disk of realistic size first.</p></div>
+    <div><h3 class="vr-h3">The network card changes</h3><p>A Linux guest that matches its card by MAC address can start with no network. Match it by name before you migrate.</p></div>
+  </div>
+  <p class="band-foot">The guide lists <a href="{{ 'docs/migration/index.md#what-was-tested' | to }}">which pairs were run on real hypervisors</a> and which were only covered by automated tests.</p>
+</div></section>
+{% include "partials/start.html" %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{#- Copyright (c) 2026 VirtRigaud Creators. SPDX-License-Identifier: Apache-2.0 -#}
+{% set src = page.file.src_uri if page else "" %}
+{% for target, title in [("how-it-works.md", "How it works"), ("providers.md", "Providers"), ("migration.md", "Migration"), ("security.md", "Security"), ("docs/index.md", "Docs")] %}
+<a href="{{ target | to }}"{% if src == target %} aria-current="page"{% elif title == "Docs" and src.startswith("docs/") %} aria-current="true"{% endif %}>{{ title }}</a>
+{% endfor %}
+<a href="{{ config.repo_url }}">GitHub</a>

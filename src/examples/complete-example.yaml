@@ -1,26 +1,11 @@
 # Copyright (c) 2026 VirtRigaud Creators
 # SPDX-License-Identifier: Apache-2.0
 
-# Complete example showing how to create a VM with vSphere provider (v0.2.1+)
-# Demonstrates all major v0.2.1 features:
-# - OffGraceful shutdown support
-# - Hardware version management  
-# - Proper disk sizing
-# - Enhanced lifecycle management
-
-# First, create the credentials secret
-apiVersion: v1
-kind: Secret
-metadata:
-  name: vsphere-creds
-  namespace: default
-type: Opaque
-stringData:
-  username: "administrator@vsphere.local"
-  password: "your-password-here"
-
----
-# Define the vSphere provider
+# A VM on vSphere from start to finish: Provider, class, image, network and VM.
+# Change the endpoint, the template name, the port group and the SSH public key.
+# Create the Secrets first:
+#   kubectl create secret generic vsphere-creds --from-file=username=./username --from-file=password=./password
+#   kubectl create secret generic vsphere-prod-tls --from-file=tls.crt --from-file=tls.key --from-file=ca.crt
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: Provider
 metadata:
@@ -31,166 +16,74 @@ spec:
   endpoint: https://vcenter.example.com/sdk
   credentialSecretRef:
     name: vsphere-creds
-  insecureSkipVerify: false  # Set to true for dev/test environments
   defaults:
+    cluster: Compute-Cluster
     datastore: datastore1
-    cluster: compute-cluster-a
-    folder: virtrigaud-vms
   runtime:
-    mode: Remote
-    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
+    image: ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3
     service:
-      port: 9090
-      # A Provider with NO tls block fails to reconcile (TLSConfigured=False, Reason=TLSBlockMissing).
-      # Set tls.enabled: false only to keep plaintext (dev/lab).
       tls:
         enabled: true
         secretRef:
-          name: provider-vsphere-tls   # Secret with tls.crt, tls.key, ca.crt
-        insecureSkipVerify: false
-
+          name: vsphere-prod-tls
 ---
-# Define a VM class for resource allocation (v0.2.1+ features)
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VMClass
 metadata:
-  name: small
+  name: web-tier
   namespace: default
 spec:
   cpu: 2
-  memory: "4Gi"
+  memory: 4Gi
   firmware: UEFI
   diskDefaults:
     type: thin
-    size: "40Gi"  # v0.2.1: Disk size now properly respected across all providers
-  guestToolsPolicy: install
-  extraConfig:
-    # Time synchronization
-    "tools.syncTime": "true"
-    "time.synchronize.continue": "true"
-    # v0.2.1: Hardware version management (vSphere only)
-    "vsphere.hardwareVersion": "19"  # ESXi 7.0 U2+ compatibility
-
+    size: 40Gi
 ---
-# Define the VM image/template
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VMImage
 metadata:
-  name: ubuntu-22-template
+  name: ubuntu-24
   namespace: default
 spec:
   source:
     vsphere:
-      templateName: "ubuntu-22.04-cloudimg"
-  prepare:
-    onMissing: Fail  # Template must already exist
-
+      templateName: tmpl-ubuntu-24.04-cloudimg
 ---
-# Define network attachment
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VMNetworkAttachment
 metadata:
-  name: app-network
+  name: app-net
   namespace: default
 spec:
   network:
     vsphere:
-      portgroup: "VM Network"
-  ipAllocation:
-    type: DHCP
-
+      portgroup: PG-App
 ---
-# Create the virtual machine
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VirtualMachine
 metadata:
-  name: demo-web-server
+  name: web-01
   namespace: default
 spec:
   providerRef:
     name: vsphere-prod
   classRef:
-    name: small
+    name: web-tier
   imageRef:
-    name: ubuntu-22-template
+    name: ubuntu-24
   networks:
-    - name: app-network
+    - name: app-net
       networkRef:
-        name: app-network
-  disks:
-    - name: data-disk
-      sizeGiB: 100
-      type: thin
+        name: app-net
   powerState: "On"
-  
-  # v0.2.1: Enhanced lifecycle management
-  # NOTE: spec.lifecycle hooks and gracefulShutdownTimeout are accepted by the API but not
-  # executed or sent to the provider in v0.4.2 (see the "Advanced VM lifecycle" guide).
-  lifecycle:
-    gracefulShutdownTimeout: "90s"  # 90 seconds for graceful shutdown
-    preStop:
-      exec:
-        command:
-        - "/bin/bash"
-        - "-c"
-        - |
-          # Graceful shutdown sequence
-          echo "$(date): Starting graceful shutdown" >> /var/log/shutdown.log
-          systemctl stop apache2 || true
-          sync
-          echo "$(date): Graceful shutdown complete" >> /var/log/shutdown.log
-  
   userData:
     cloudInit:
       inline: |
         #cloud-config
-        hostname: demo-web-server
-        fqdn: demo-web-server.example.com
-        
         users:
-          - name: admin
+          - name: ops
             sudo: ALL=(ALL) NOPASSWD:ALL
             shell: /bin/bash
             ssh_authorized_keys:
-              - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAB... # Add your SSH key here
-              
-        packages:
-          - curl
-          - wget
-          - nginx
-          - htop
-          
-        runcmd:
-          - systemctl enable nginx
-          - systemctl start nginx
-          - echo "<h1>Hello from virtrigaud!</h1>" > /var/www/html/index.html
-          - ufw allow 22/tcp
-          - ufw allow 80/tcp
-          - ufw --force enable
-          
-        final_message: "VM is ready! SSH: ssh admin@<ip>"
-        
-  tags:
-    - environment:demo
-    - application:web
-    - managed-by:virtrigaud
-  
-  placement:
-    datastore: datastore1
-    cluster: compute-cluster-a
-    folder: demo-vms
-
----
-# v0.2.1 Usage Examples:
-
-# 1. Graceful shutdown (VMware Tools; the preStop hook above is not executed):
-# kubectl patch virtualmachine demo-web-server --type='merge' -p='{"spec":{"powerState":"OffGraceful"}}'
-
-# 2. Regular hard shutdown:
-# kubectl patch virtualmachine demo-web-server --type='merge' -p='{"spec":{"powerState":"Off"}}'
-
-# 3. Start VM:
-# kubectl patch virtualmachine demo-web-server --type='merge' -p='{"spec":{"powerState":"On"}}'
-
-# 4. Check VM status:
-# kubectl get virtualmachine demo-web-server -o yaml
+              - ssh-ed25519 AAAAC3Nza... ops@example.com

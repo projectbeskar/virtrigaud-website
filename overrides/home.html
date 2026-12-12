@@ -1,0 +1,134 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+{% extends "product.html" %}
+{% from "partials/macros.html" import term, head %}
+{% block body %}
+<div class="hero">
+  {% include "partials/strata.html" %}
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="vr-overline">Kubernetes operator</span>
+      <h1 class="vr-display">One API for the VMs you already run</h1>
+      <p class="vr-lead">VirtRigaud manages virtual machines on vSphere, libvirt/KVM and Proxmox VE as Kubernetes resources, and moves them from one to another.</p>
+      <div class="actions">
+        <a class="vr-btn vr-btn--primary vr-btn--lg" href="{{ 'docs/start/quickstart.md' | to }}">Get started</a>
+        <a class="vr-btn vr-btn--secondary vr-btn--lg" href="{{ 'how-it-works.md' | to }}">See how it works</a>
+      </div>
+      <div class="facts"><span>{{ release.version }}</span><span>Apache-2.0</span><span>Signed images, with SBOMs</span></div>
+    </div>
+    {% call term("kubectl · some columns left out") %}<span class="vr-prompt">$ </span>kubectl get virtualmachines
+NAME     PHASE          PROVIDER       IPS
+web-01   Running        vsphere-prod   192.0.2.11
+web-02   Running        pve-lab        192.0.2.12
+db-01    Stopped        vsphere-prod
+app-01   Provisioning   libvirt-lab
+<span class="vr-prompt">$ </span>kubectl get vmmigration web-02-to-vsphere
+NAME                SOURCE   TARGET            PHASE
+web-02-to-vsphere   web-02   web-02-migrated   Importing{% endcall %}
+  </div>
+</div>
+
+<section class="band">
+  <div class="wrap">
+    <div class="band-head">
+      {{ head("How it works", "Three layers, each with one job") }}
+      <p>The manager never talks to a hypervisor, and a provider never sees another provider's credentials.</p>
+    </div>
+    <div class="flow">
+      <div><span class="n">01 · Kubernetes</span><h3 class="vr-h3">You write resources</h3><p>A VirtualMachine names a Provider, a class and an image. Use kubectl, GitOps and RBAC as you do for everything else in the cluster.</p></div>
+      <div><span class="n">02 · Manager</span><h3 class="vr-h3">The manager reconciles</h3><p>It compares what you asked for with what is there, records every phase and condition, and calls the provider over gRPC.</p></div>
+      <div><span class="n">03 · Provider</span><h3 class="vr-h3">A provider does the work</h3><p>One pod for each Provider resource, with its own credentials and its own connection to vCenter, libvirt or Proxmox VE.</p></div>
+    </div>
+    <p class="band-foot"><a href="{{ 'how-it-works.md' | to }}">Follow a VM through the three layers</a></p>
+  </div>
+</section>
+
+<section class="band band--raised">
+  <div class="wrap">
+    <div class="split">
+      <div class="stack">
+        <div class="band-head">
+          {{ head("The resource", "A VM is a few lines of YAML") }}
+          <p>The same kinds describe a VM on every hypervisor. What differs between them is named once, on the Provider, the image and the network.</p>
+        </div>
+        <ul class="points">
+          <li><strong>Sizes and images have names</strong><span>A VMClass holds CPU, memory and firmware. A VMImage says where each kind of provider finds the same operating system.</span></li>
+          <li><strong>Day two is the same API</strong><span>Power, snapshots, clones and CPU or memory changes are fields and resources, not tickets.</span></li>
+          <li><strong>VMs you already have can join</strong><span>A Provider can adopt the VMs it finds. VirtRigaud marks each one as its own and creates a VirtualMachine for it.</span></li>
+        </ul>
+      </div>
+      {% call term("web-01.yaml") %}<span class="k">apiVersion</span>: infra.virtrigaud.io/v1beta1
+<span class="k">kind</span>: VirtualMachine
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web-01
+<span class="k">spec</span>:
+  <span class="k">providerRef</span>:
+    <span class="k">name</span>: libvirt-lab
+  <span class="k">classRef</span>:
+    <span class="k">name</span>: web-tier
+  <span class="k">imageRef</span>:
+    <span class="k">name</span>: ubuntu-24
+  <span class="k">networks</span>:
+    - <span class="k">name</span>: lan
+      <span class="k">networkRef</span>:
+        <span class="k">name</span>: lan
+  <span class="k">powerState</span>: "On"
+  <span class="k">userData</span>:
+    <span class="k">cloudInit</span>:
+      <span class="k">inline</span>: |
+        #cloud-config
+        users:
+          - name: ops
+            ssh_authorized_keys:
+              - ssh-ed25519 AAAA... ops@example.com{% endcall %}
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="band-head">
+      {{ head("Migration", "Change hypervisor, keep the VM") }}
+      <p>A VMMigration moves a VM's disk between providers through S3 or NFS storage you control. All three providers work as source and as target. Between vSphere and Proxmox VE, use S3: NFS is not tested there.</p>
+    </div>
+    <div class="stack">
+      {% include "partials/migration-phases.html" %}
+      <div class="cells">
+        <div><h3 class="vr-h3">The source is kept</h3><p>Nothing deletes the original VM unless you set deleteAfterMigration.</p></div>
+        <div><h3 class="vr-h3">The disk is checked</h3><p>On S3, a disk that changed on the way fails the migration.</p></div>
+        <div><h3 class="vr-h3">You can watch it</h3><p>Every step is a phase on the resource, with a message that says what it waits for.</p></div>
+      </div>
+    </div>
+    <p class="band-foot"><a href="{{ 'migration.md' | to }}">See what a migration does, step by step</a></p>
+  </div>
+</section>
+
+<section class="band band--raised">
+  <div class="wrap">
+    <div class="band-head">
+      {{ head("Providers", "One API, honest differences") }}
+      <p>Every provider declares what it can do. Some requests it cannot meet, such as a linked clone on libvirt, are refused. Others, such as extra disks, show up as a condition.</p>
+    </div>
+    {% include "partials/capabilities.html" %}
+    <p class="band-foot">This table is a summary. The <a href="{{ 'docs/providers/index.md' | to }}">capabilities matrix</a> in the docs is the reference.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="band-head">
+      {{ head("Operate", "Made to be run by someone else at night") }}
+    </div>
+    <div class="cells">
+      <div><h3 class="vr-h3">Isolated credentials</h3><p>Each provider pod mounts only its own Secret. A Provider serves another namespace only when you allow it.</p></div>
+      <div><h3 class="vr-h3">TLS you have to decide</h3><p>A Provider with no TLS setting is not deployed. Plaintext is something you write down, not something you forget.</p></div>
+      <div><h3 class="vr-h3">Conditions that explain</h3><p>A VM that cannot start says why: a missing class, an unhealthy provider, a create whose outcome is unknown.</p></div>
+      <div><h3 class="vr-h3">Metrics and logs</h3><p>The manager exposes Prometheus metrics and writes structured logs, so it fits the monitoring you already have.</p></div>
+    </div>
+  </div>
+</section>
+
+{% include "partials/start.html" %}
+{% endblock %}

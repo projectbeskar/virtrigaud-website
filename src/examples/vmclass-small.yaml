@@ -1,22 +1,21 @@
 # Copyright (c) 2026 VirtRigaud Creators
 # SPDX-License-Identifier: Apache-2.0
 
+# A VM class for vSphere: 2 vCPU, 4 GiB, UEFI, 40 GiB thin root disk.
+# Change cpu, memory and diskDefaults.size to fit the workload. The extraConfig key
+# vsphere.hardwareVersion is read by the vSphere provider only.
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VMClass
 metadata:
-  name: small
+  name: web-tier
   namespace: default
 spec:
   cpu: 2
-  memory: "4Gi"
+  memory: 4Gi
   firmware: UEFI
+  guestToolsPolicy: install
   diskDefaults:
     type: thin
-    size: "40Gi"  # v0.2.1: Disk size now properly respected
-  guestToolsPolicy: install
-  # v0.2.1: Provider-specific configuration via extraConfig
+    size: 40Gi
   extraConfig:
-    # vSphere: Hardware version (optional)
-    "vsphere.hardwareVersion": "19"  # ESXi 7.0+ compatibility
-    # Common optimizations
-    "tools.syncTime": "true"
+    vsphere.hardwareVersion: "19"

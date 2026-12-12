@@ -1,0 +1,15 @@
+# Copyright (c) 2026 VirtRigaud Creators
+# SPDX-License-Identifier: Apache-2.0
+#
+# Python packages that build and check the site. Every version is fixed, so a
+# build does not change by itself. MkDocs stays on 1.x: 2.x has no themes or plugins.
+Jinja2==3.1.6
+jsonschema==4.26.0
+Markdown==3.11.4
+mkdocs==1.6.1
+mkdocs-material==9.7.7
+mkdocs-minify-plugin==0.8.0
+mkdocs-redirects==1.2.3
+Pygments==2.21.0
+pymdown-extensions==10.21.3
+PyYAML==6.0.4

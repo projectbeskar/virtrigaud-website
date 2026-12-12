@@ -1,0 +1,66 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+{% extends "product.html" %}
+{% from "partials/macros.html" import term, head %}
+{% block body %}
+<div class="hero hero--page">
+  {% set crop = "380 60 520 300" %}{% include "partials/strata.html" %}
+  <div class="wrap"><div class="hero-copy">
+    <span class="vr-overline">How it works</span>
+    <h1 class="vr-display">Write it down. It happens.</h1>
+    <p class="vr-lead">You write a resource. The manager compares it with what exists. A provider pod makes the difference go away on the hypervisor.</p>
+  </div></div>
+</div>
+
+<section class="band band--raised"><div class="wrap">
+  <div class="band-head">{{ head("The layers", "Each layer knows the next one") }}
+    <p>The manager never opens a connection to a hypervisor, and each provider pod has one hypervisor and one set of credentials.</p></div>
+  {% include "partials/layers.html" %}
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="band-head">{{ head("One VM, start to finish", "From a manifest to an address") }}
+    <p>Apply a VirtualMachine and watch its phase. The word you see is the state the manager is in, not a guess.</p></div>
+  <div class="split split--wide">
+    <ul class="points">
+      <li><span class="vr-status vr-tone-idle">Pending</span><span>The manager looks for the Provider, the class and the image. If one is missing, the condition names it.</span></li>
+      <li><span class="vr-status vr-tone-progress">Provisioning</span><span>The provider has the request. It creates the VM from the image and marks it with the identity of your resource.</span></li>
+      <li><span class="vr-status vr-tone-ready">Running</span><span>The VM is on. Addresses appear once the guest reports them.</span></li>
+      <li><span class="vr-status vr-tone-progress">Reconfiguring</span><span>You changed the class or the size. Some changes need the VM off or restarted. Only libvirt reports a restart that is still to come.</span></li>
+      <li><span class="vr-status vr-tone-error">Failed</span><span>The condition holds the reason in a fixed word you can search for, and a message with the detail.</span></li>
+    </ul>
+    {% call term("kubectl") %}<span class="vr-prompt">$ </span>kubectl apply -f web-01.yaml
+virtualmachine.infra.virtrigaud.io/web-01 created
+<span class="vr-prompt">$ </span>kubectl get virtualmachine web-01 -w
+NAME     PHASE          PROVIDER      CLASS      IMAGE       IPS          AGE
+web-01   Provisioning   libvirt-lab   web-tier   ubuntu-24                12s
+web-01   Running        libvirt-lab   web-tier   ubuntu-24   192.0.2.21   74s{% endcall %}
+  </div>
+</div></section>
+
+<section class="band band--raised"><div class="wrap">
+  <div class="band-head">{{ head("When something breaks", "It stops, and says why") }}
+    <p>Hypervisors go away, networks drop, and calls end with no answer. VirtRigaud would rather wait than guess.</p></div>
+  <div class="cells">
+    <div><h3 class="vr-h3">One provider fails alone</h3><p>Each Provider has its own pod and its own circuit breaker. After ten failed calls in a row the breaker opens, waits a minute and tries again. The other providers carry on.</p></div>
+    <div><h3 class="vr-h3">An unknown outcome is a state</h3><p>If a create gets no answer, the VM may exist. The resource says the outcome is unknown, and nothing is created twice to find out.</p></div>
+    <div><h3 class="vr-h3">It only touches its own VMs</h3><p>Every VM carries the identity of the resource that made it. A VM with the same name and another owner is left alone, and you are told.</p></div>
+    <div><h3 class="vr-h3">Deleting is your choice</h3><p>Deleting a VirtualMachine deletes the VM. Set one annotation first and the resource goes while the VM stays.</p></div>
+  </div>
+  <p class="band-foot"><a href="{{ 'docs/operate/resilience.md' | to }}">Failure handling in detail</a></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="band-head">{{ head("Fits what you run", "It is Kubernetes all the way") }}</div>
+  <div class="cells">
+    <div><h3 class="vr-h3">GitOps</h3><p>VMs are manifests, so a pull request is the change record. The chart installs and upgrades the CRDs for you.</p></div>
+    <div><h3 class="vr-h3">RBAC and namespaces</h3><p>A team works in its own namespace. It uses a shared Provider only if the Provider lets that namespace in.</p></div>
+    <div><h3 class="vr-h3">Monitoring</h3><p>Prometheus metrics for provider calls, reconciles and breakers, structured logs, and events on the resource itself.</p></div>
+    <div><h3 class="vr-h3">Your own provider</h3><p>The contract is one gRPC service. The SDK and a conformance suite help you write a provider for a platform we do not cover.</p></div>
+  </div>
+  <p class="band-foot"><a href="{{ 'docs/develop/provider.md' | to }}">Write a provider</a></p>
+</div></section>
+{% include "partials/start.html" %}
+{% endblock %}

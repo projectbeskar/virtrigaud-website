@@ -1,0 +1,73 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+{% extends "product.html" %}
+{% from "partials/macros.html" import term, head %}
+{% block body %}
+<div class="hero hero--page">
+  {% set crop = "380 60 520 300" %}{% include "partials/strata.html" %}
+  <div class="wrap"><div class="hero-copy">
+    <span class="vr-overline">Providers</span>
+    <h1 class="vr-display">Three hypervisors, no pretending</h1>
+    <p class="vr-lead">vSphere, libvirt/KVM and Proxmox VE do not do the same things. VirtRigaud gives them one API and writes the differences down.</p>
+  </div></div>
+</div>
+
+<section class="band band--raised"><div class="wrap">
+  <div class="flow">
+    <div><span class="n">type: vsphere</span><h2 class="vr-h2">vSphere</h2><p>Connects to vCenter. Clones templates, imports an OVA from a URL, places VMs on a datastore or a StoragePod, and makes linked clones.</p>
+      <p><strong>Limits.</strong> A VM gets its first network only, and extra disks are attached when it is created.</p>
+      <p><a href="{{ 'docs/providers/vsphere.md' | to }}">Connect vSphere</a></p></div>
+    <div><span class="n">type: libvirt</span><h2 class="vr-h2">libvirt/KVM</h2><p>Connects to a Linux host over SSH, with host key checks on. No vCenter, no appliance: a host you already have is enough.</p>
+      <p><strong>Limits.</strong> Full clones need the source off, linked clones are refused, and VirtRigaud attaches one disk.</p>
+      <p><a href="{{ 'docs/providers/libvirt.md' | to }}">Connect libvirt/KVM</a></p></div>
+    <div><span class="n">type: proxmox</span><h2 class="vr-h2">Proxmox VE</h2><p>Connects to the Proxmox VE API with a token. Clones templates by their VMID, with several networks and VLAN tags. Tested on one node only.</p>
+      <p><strong>Limits.</strong> The disk keeps the size of the template, and user-data needs SSH to the node as root.</p>
+      <p><a href="{{ 'docs/providers/proxmox.md' | to }}">Connect Proxmox VE</a></p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="band-head">{{ head("Side by side", "One API, honest differences") }}
+    <p>Every provider declares what it can do, and the resource shows you. Some requests it cannot meet are refused, others show up as a condition. Check here before you depend on a feature.</p></div>
+  {% include "partials/capabilities.html" %}
+  <p class="band-foot">This table is a summary. The <a href="{{ 'docs/providers/index.md#capabilities-matrix' | to }}">capabilities matrix</a> in the docs is the reference.</p>
+</div></section>
+
+<section class="band band--raised"><div class="wrap split">
+  <div class="stack">
+    <div class="band-head">{{ head("Connect one", "A Provider is a connection") }}
+      <p>Name the endpoint, the Secret and the image. VirtRigaud starts a pod for it, and only that pod gets the credentials.</p></div>
+    <ul class="points">
+      <li><strong>Add as many as you need</strong><span>One for each vCenter, libvirt host or Proxmox VE endpoint. They run side by side and fail on their own.</span></li>
+      <li><strong>Decide about TLS</strong><span>With no TLS block nothing is deployed. The condition says so.</span></li>
+      <li><strong>Several libvirt hosts as one</strong><span>A clustered Provider places VMs on a pool of hosts. It is experimental. <a href="{{ 'docs/clustered/index.md' | to }}">Read what that means</a> before you use it.</span></li>
+    </ul>
+  </div>
+  {% call term("libvirt-lab.yaml") %}<span class="k">apiVersion</span>: infra.virtrigaud.io/v1beta1
+<span class="k">kind</span>: Provider
+<span class="k">metadata</span>:
+  <span class="k">name</span>: libvirt-lab
+<span class="k">spec</span>:
+  <span class="k">type</span>: libvirt
+  <span class="k">endpoint</span>: qemu+ssh://virtrigaud@kvm-01.example.com/system
+  <span class="k">credentialSecretRef</span>:
+    <span class="k">name</span>: libvirt-creds
+  <span class="k">runtime</span>:
+    <span class="k">image</span>: ghcr.io/virtrigaud/virtrigaud/provider-libvirt:{{ release.version }}
+    <span class="k">service</span>:
+      <span class="k">tls</span>:
+        <span class="k">enabled</span>: true
+        <span class="k">secretRef</span>:
+          <span class="k">name</span>: libvirt-lab-tls{% endcall %}
+</div></section>
+
+<section class="band"><div class="wrap split split--center">
+  <div class="band-head">{{ head("Not on the list?", "Write your own provider") }}
+    <p>A provider is a program that answers one gRPC service. The Go SDK handles the server, the health checks and the errors, and a conformance suite tells you when it is right.</p>
+    <a class="vr-btn vr-btn--secondary vr-btn--lg" href="{{ 'docs/develop/provider.md' | to }}">Write a provider</a></div>
+  <div class="cells cells--one"><a class="cell" href="{{ 'docs/reference/grpc.md' | to }}"><h3 class="vr-h3">The contract</h3><p>How a call works, what each error means and which calls you may leave out.</p></a>
+    <a class="cell" href="{{ 'docs/develop/provider-versions.md' | to }}"><h3 class="vr-h3">Versions</h3><p>Which provider versions work with which manager.</p></a></div>
+</div></section>
+{% endblock %}

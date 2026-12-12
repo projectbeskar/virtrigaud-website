@@ -1,32 +1,25 @@
 # Copyright (c) 2026 VirtRigaud Creators
 # SPDX-License-Identifier: Apache-2.0
 
-# LibVirt Provider Example  
-# This example demonstrates Remote provider configuration for LibVirt/KVM
-#
-# ⚠️  IMPORTANT: Requires LibVirt Host Access
-# The LibVirt provider needs access to a LibVirt daemon (qemu:///system or remote)
-# See docs/providers/libvirt.md for setup instructions and configuration details.
-
+# A libvirt/KVM Provider for one host, reached over SSH. Change the host name in
+# endpoint and the Secret names. Create the Secrets first:
+#   kubectl create secret generic libvirt-creds --from-literal=username=virtrigaud \
+#     --from-file=ssh-privatekey=./virtrigaud-key --from-file=known_hosts=./known_hosts
+#   kubectl create secret generic libvirt-lab-tls --from-file=tls.crt --from-file=tls.key --from-file=ca.crt
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: Provider
 metadata:
-  name: libvirt-local
+  name: libvirt-lab
   namespace: default
 spec:
   type: libvirt
-  endpoint: qemu+tcp://libvirt.example.com/system
+  endpoint: qemu+ssh://virtrigaud@kvm-01.example.com/system
   credentialSecretRef:
     name: libvirt-creds
   runtime:
-    mode: Remote
-    image: "ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3"
+    image: ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3
     service:
-      port: 9090
-      # A Provider with NO tls block fails to reconcile (TLSConfigured=False, Reason=TLSBlockMissing).
-      # Set tls.enabled: false only to keep plaintext (dev/lab).
       tls:
         enabled: true
         secretRef:
-          name: provider-libvirt-tls   # Secret with tls.crt, tls.key, ca.crt
-        insecureSkipVerify: false
+          name: libvirt-lab-tls

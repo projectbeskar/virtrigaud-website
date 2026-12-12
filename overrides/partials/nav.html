@@ -1,0 +1,22 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+
+  The documentation has two levels: sections and pages. Below the desktop
+  width this is the drawer, which also carries the site links.
+-#}
+<div class="side">
+  <nav class="side-site" aria-label="Site, in the menu">{% include "partials/site-links.html" %}</nav>
+  <nav aria-label="Documentation">
+    {% for section in nav.items %}
+      {% if section.children %}
+      <h2 class="vr-overline">{{ section.title }}</h2>
+      <ul>
+        {% for item in section.children %}
+        <li><a href="{{ item.url | url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    {% endfor %}
+  </nav>
+</div>

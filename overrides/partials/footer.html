@@ -1,0 +1,30 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <img src="{{ 'design/logos/virtrigaud-inline-dark.svg' | url }}" alt="VirtRigaud" width="134" height="32" loading="lazy">
+      <p>Named after Mont Rigaud, in Québec. Open source under Apache-2.0.</p>
+      <p>{{ config.copyright }}</p>
+    </div>
+    <nav aria-label="Footer">
+      <div><h2>Product</h2>
+        <a href="{{ 'how-it-works.md' | to }}">How it works</a>
+        <a href="{{ 'providers.md' | to }}">Providers</a>
+        <a href="{{ 'migration.md' | to }}">Migration</a>
+        <a href="{{ 'security.md' | to }}">Security</a></div>
+      <div><h2>Documentation</h2>
+        <a href="{{ 'docs/start/quickstart.md' | to }}">Quickstart</a>
+        <a href="{{ 'docs/start/install.md' | to }}">Install</a>
+        <a href="{{ 'docs/operate/upgrade.md' | to }}">Upgrade</a>
+        <a href="{{ 'docs/reference/resources.md' | to }}">Custom resources</a></div>
+      <div><h2>Project</h2>
+        <a href="{{ 'community.md' | to }}">Community</a>
+        <a href="{{ config.repo_url }}">GitHub</a>
+        <a href="{{ config.repo_url }}/releases">Releases</a>
+        <a href="https://virtrigaud.github.io/design/">Design system</a></div>
+    </nav>
+  </div>
+</footer>

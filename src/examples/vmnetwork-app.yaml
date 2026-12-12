@@ -1,14 +1,16 @@
 # Copyright (c) 2026 VirtRigaud Creators
 # SPDX-License-Identifier: Apache-2.0
 
+# A vSphere network attachment on a port group, addressed by DHCP.
+# Change portgroup to a port group that exists on your hosts.
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VMNetworkAttachment
 metadata:
-  name: app-network
+  name: app-net
   namespace: default
 spec:
   network:
     vsphere:
-      portgroup: "PG-App"
+      portgroup: PG-App
   ipAllocation:
     type: DHCP

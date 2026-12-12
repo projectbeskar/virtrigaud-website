@@ -1,407 +1,88 @@
 # Copyright (c) 2026 VirtRigaud Creators
 # SPDX-License-Identifier: Apache-2.0
 
-# Complete Proxmox VE Provider Example
-# This example demonstrates all major features of the Proxmox provider
-#
-# ⚠️  IMPORTANT: Requires Active Proxmox VE Server
-# The Proxmox provider reads the Secret named by credentialSecretRef (mounted at
-# /etc/virtrigaud/credentials) to reach the PVE API: token_id and token_secret,
-# or username and password. See the Proxmox provider page and
-# docs/proxmox-cloud-init-storage.md. Provider settings read from the
-# environment (for example PVE_DEFAULT_STORAGE) go in the Provider's
-# spec.runtime.env.
-#
-# NOTE on user-data: the Proxmox provider applies the whole cloud-init user-data
-# (users, sudo, packages, runcmd, write_files, ...) through a NoCloud seed CD-ROM
-# it builds on the PVE node over SSH, with a meta-data and a network-config (from
-# spec.networks) it renders. A Provider whose VMs carry user-data therefore needs
-# the SSH keys in its Secret below; without them such a VM is refused
-# (InvalidSpec), never created without its user-data. Since v0.4.1.
-
----
-# Secret for Proxmox VE API credentials
-apiVersion: v1
-kind: Secret
-metadata:
-  name: proxmox-credentials
-  namespace: default
-type: Opaque
-stringData:
-  # Use API token authentication (recommended)
-  token_id: "virtrigaud@pve!vrtg-token"
-  token_secret: "xxxxxxxx-xxxx-4xxx-xxxx-xxxxxxxxxxxx"
-
-  # For VMs with user-data (every VirtualMachine below), and for VMMigration to or
-  # from this provider: the SSH data plane to the PVE node (the API endpoint's
-  # host), as root. The seed is built and the migration disks are moved there.
-  #   ssh_user: "root"
-  #   ssh_privatekey: |
-  #     -----BEGIN OPENSSH PRIVATE KEY-----
-  #     ...
-  #   known_hosts: "pve.example.com ssh-ed25519 AAAA..."   # ssh-keyscan from a trusted host
-
-  # Optional: CA certificate for self-signed Proxmox VE
-  ca.crt: |
-    -----BEGIN CERTIFICATE-----
-    # Your Proxmox VE CA certificate here
-    -----END CERTIFICATE-----
-
----
-# Provider configuration for Proxmox VE
+# A VM on Proxmox VE from start to finish: Provider, class, image, network and VM.
+# Change the endpoint, the template ID, the node and the bridge. The SSH keys in the
+# Secret are used for cloud-init seed data and disk transfer.
+# Create the Secrets first:
+#   ssh-keyscan -t ed25519 pve-01.example.com > known_hosts
+#   kubectl create secret generic pve-creds --from-file=token_id=./token_id \
+#     --from-file=token_secret=./token_secret --from-literal=ssh_user=root \
+#     --from-file=ssh_privatekey=./pve-key --from-file=known_hosts=./known_hosts
+#   kubectl create secret generic pve-lab-tls --from-file=tls.crt --from-file=tls.key --from-file=ca.crt
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: Provider
 metadata:
-  name: proxmox-prod
+  name: pve-lab
   namespace: default
 spec:
   type: proxmox
-  endpoint: https://pve.example.com:8006
+  endpoint: https://pve-01.example.com:8006
   credentialSecretRef:
-    name: proxmox-credentials
+    name: pve-creds
   runtime:
-    mode: Remote
-    image: "ghcr.io/virtrigaud/virtrigaud/provider-proxmox:v0.4.3"
+    image: ghcr.io/virtrigaud/virtrigaud/provider-proxmox:v0.4.3
     service:
-      port: 9090
-      # A Provider with NO tls block fails to reconcile (TLSConfigured=False, Reason=TLSBlockMissing).
-      # Set tls.enabled: false only to keep plaintext (dev/lab).
       tls:
         enabled: true
         secretRef:
-          name: provider-proxmox-tls   # Secret with tls.crt, tls.key, ca.crt
-        insecureSkipVerify: false
-
+          name: pve-lab-tls
 ---
-# Small VM class for development workloads
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VMClass
 metadata:
-  name: small
-  namespace: virtrigaud-system
+  name: web-tier
+  namespace: default
 spec:
   cpu: 2
-  memory: "4Gi"
-  diskDefaults:
-    size: "40Gi"
-    storageClass: "local-lvm"  # Proxmox storage pool
-
+  memory: 4Gi
 ---
-# Medium VM class for production workloads
-#
-# A VMClass only sets root-disk defaults (spec.diskDefaults); additional
-# disks are attached per VM (see the db-server-01 data disk below).
-apiVersion: infra.virtrigaud.io/v1beta1
-kind: VMClass
-metadata:
-  name: medium
-  namespace: virtrigaud-system
-spec:
-  cpu: 4
-  memory: "8Gi"
-  diskDefaults:
-    size: "80Gi"
-    storageClass: "ssd-storage"
-
----
-# Ubuntu 22.04 VM image/template
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VMImage
 metadata:
-  name: ubuntu-22
-  namespace: virtrigaud-system
+  name: ubuntu-24
+  namespace: default
 spec:
   source:
     proxmox:
-      templateID: 9000  # VMID of an existing template in Proxmox VE (the provider clones by VMID)
-  metadata:
-    description: "Ubuntu 22.04 LTS Cloud Image"
-
+      templateID: 9000
+      node: pve-01
 ---
-# CentOS Stream 9 image from an existing Proxmox template.
-# Proxmox URL image import (source.http) is refused with InvalidSpec in this
-# release (ADR-0009 D10; see docs/image-preparation.md#proxmox-image-sources).
-# Import the cloud image on the PVE node yourself, e.g.:
-#   qm create 9001 --name centos-stream-9 --memory 2048 --net0 virtio,bridge=vmbr0
-#   qm importdisk 9001 CentOS-Stream-GenericCloud-9-latest.x86_64.qcow2 local-lvm
-#   qm set 9001 --scsihw virtio-scsi-pci --scsi0 local-lvm:vm-9001-disk-0 --ide2 local-lvm:cloudinit --boot order=scsi0
-#   qm template 9001
-apiVersion: infra.virtrigaud.io/v1beta1
-kind: VMImage
-metadata:
-  name: centos-stream-9
-  namespace: virtrigaud-system
-spec:
-  source:
-    proxmox:
-      templateID: 9001
-  metadata:
-    description: "CentOS Stream 9 Cloud Image"
-
----
-# Basic network configuration
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VMNetworkAttachment
 metadata:
-  name: lan-network
-  namespace: virtrigaud-system
+  name: app-net
+  namespace: default
 spec:
   network:
     proxmox:
-      bridge: "vmbr0"
-
----
-# Multi-NIC network configuration with VLANs
-#
-# A VMNetworkAttachment describes one network. For several NICs, create one
-# attachment per bridge/VLAN and list each in the VirtualMachine's
-# spec.networks (see web-server-01). The bridge, VLAN tag and model of each
-# attachment, and the ipAddress/prefix/gateway/dns of each spec.networks entry,
-# are applied to the Proxmox VM (docs/proxmox-networks.md). A static IP is set on
-# the VirtualMachine's entry, not on the attachment. A fixed MAC address
-# (spec.networks[].macAddress) is not forwarded to the Proxmox provider yet.
-
-# Primary LAN interface (vmbr0); its static IP is on web-server-01's entry
-apiVersion: infra.virtrigaud.io/v1beta1
-kind: VMNetworkAttachment
-metadata:
-  name: multi-nic-lan
-  namespace: virtrigaud-system
-spec:
-  network:
-    proxmox:
-      bridge: "vmbr0"
-
----
-# DMZ interface on a VLAN (vmbr1)
-apiVersion: infra.virtrigaud.io/v1beta1
-kind: VMNetworkAttachment
-metadata:
-  name: multi-nic-dmz
-  namespace: virtrigaud-system
-spec:
-  network:
-    proxmox:
-      bridge: "vmbr1"
+      bridge: vmbr0
       vlanTag: 100
-
 ---
-# Management interface (vmbr2); web-server-01 also sets a MAC address on its entry
-apiVersion: infra.virtrigaud.io/v1beta1
-kind: VMNetworkAttachment
-metadata:
-  name: multi-nic-mgmt
-  namespace: virtrigaud-system
-spec:
-  network:
-    proxmox:
-      bridge: "vmbr2"
-
----
-# Simple development VM
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VirtualMachine
 metadata:
-  name: dev-vm-01
-  namespace: virtrigaud-system
+  name: web-01
+  namespace: default
 spec:
   providerRef:
-    name: proxmox-prod
+    name: pve-lab
   classRef:
-    name: small
+    name: web-tier
   imageRef:
-    name: ubuntu-22
+    name: ubuntu-24
   networks:
-    - name: lan
+    - name: app-net
       networkRef:
-        name: lan-network
+        name: app-net
   powerState: "On"
   userData:
     cloudInit:
       inline: |
         #cloud-config
-        hostname: dev-vm-01
         users:
-          - name: ubuntu
+          - name: ops
             sudo: ALL=(ALL) NOPASSWD:ALL
+            shell: /bin/bash
             ssh_authorized_keys:
-              - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... dev@example.com"
-        packages:
-          - curl
-          - git
-          - docker.io
-        runcmd:
-          - systemctl enable docker
-          - systemctl start docker
-          - usermod -aG docker ubuntu
-
----
-# Production web server with multi-NIC and snapshots
-apiVersion: infra.virtrigaud.io/v1beta1
-kind: VirtualMachine
-metadata:
-  name: web-server-01
-  namespace: virtrigaud-system
-  labels:
-    environment: production
-    tier: frontend
-spec:
-  providerRef:
-    name: proxmox-prod
-  classRef:
-    name: medium
-  imageRef:
-    name: ubuntu-22
-  networks:
-    - name: lan
-      networkRef:
-        name: multi-nic-lan
-      ipAddress: "192.0.2.100"
-      prefix: 24
-      gateway: "192.0.2.1"
-      dns: "8.8.8.8,1.1.1.1"
-    - name: dmz
-      networkRef:
-        name: multi-nic-dmz
-    - name: mgmt
-      networkRef:
-        name: multi-nic-mgmt
-      macAddress: "02:00:00:aa:bb:cc"
-  powerState: "On"
-  userData:
-    cloudInit:
-      inline: |
-        #cloud-config
-        hostname: web-server-01
-        users:
-          - name: webadmin
-            sudo: ALL=(ALL) NOPASSWD:ALL
-            ssh_authorized_keys:
-              - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... admin@example.com"
-        packages:
-          - nginx
-          - certbot
-          - python3-certbot-nginx
-        runcmd:
-          - systemctl enable nginx
-          - systemctl start nginx
-          # Allow SSH before enabling the firewall; --force skips ufw's
-          # interactive prompt (runcmd has no terminal).
-          - ufw allow OpenSSH
-          - ufw allow 'Nginx Full'
-          - ufw --force enable
-
----
-# VM Snapshot for the web server
-apiVersion: infra.virtrigaud.io/v1beta1
-kind: VMSnapshot
-metadata:
-  name: web-server-01-baseline
-  namespace: virtrigaud-system
-spec:
-  vmRef:
-    name: web-server-01
-  snapshotConfig:
-    description: "Baseline snapshot after initial setup"
-    includeMemory: false  # Faster crash-consistent snapshot
-
----
-# Database server with high-performance storage
-apiVersion: infra.virtrigaud.io/v1beta1
-kind: VirtualMachine
-metadata:
-  name: db-server-01
-  namespace: virtrigaud-system
-  labels:
-    environment: production
-    tier: database
-spec:
-  providerRef:
-    name: proxmox-prod
-  classRef:
-    name: medium
-  imageRef:
-    name: ubuntu-22
-  networks:
-    - name: lan
-      networkRef:
-        name: lan-network
-  # NOTE: the Proxmox provider does not attach spec.disks. The VM is created
-  # with its root disk only and reports DisksApplied=False /
-  # NotSupportedByProvider. The entry below is kept to show the field.
-  disks:
-    - name: data
-      sizeGiB: 100
-      storageClass: "nvme-storage"  # not applied on Proxmox
-  powerState: "On"
-  userData:
-    cloudInit:
-      inline: |
-        #cloud-config
-        hostname: db-server-01
-        users:
-          - name: dbadmin
-            sudo: ALL=(ALL) NOPASSWD:ALL
-            ssh_authorized_keys:
-              - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... dba@example.com"
-        packages:
-          - postgresql-14
-          - postgresql-contrib
-          - redis-server
-        runcmd:
-          - systemctl enable postgresql
-          - systemctl start postgresql
-          - systemctl enable redis-server
-          - systemctl start redis-server
-
----
-# Memory snapshot for database (before maintenance)
-apiVersion: infra.virtrigaud.io/v1beta1
-kind: VMSnapshot
-metadata:
-  name: db-server-01-pre-maintenance
-  namespace: virtrigaud-system
-spec:
-  vmRef:
-    name: db-server-01
-  snapshotConfig:
-    description: "Before database maintenance window"
-    includeMemory: true  # Include memory for consistent state
-
----
-# Test VM with CentOS Stream 9 (cloned from template 9001)
-apiVersion: infra.virtrigaud.io/v1beta1
-kind: VirtualMachine
-metadata:
-  name: test-centos-vm
-  namespace: virtrigaud-system
-  labels:
-    environment: testing
-spec:
-  providerRef:
-    name: proxmox-prod
-  classRef:
-    name: small
-  imageRef:
-    name: centos-stream-9  # Full clone of the existing template (no import)
-  networks:
-    - name: lan
-      networkRef:
-        name: lan-network
-  powerState: "On"
-  userData:
-    cloudInit:
-      inline: |
-        #cloud-config
-        hostname: test-centos-vm
-        users:
-          - name: centos
-            sudo: ALL=(ALL) NOPASSWD:ALL
-            ssh_authorized_keys:
-              - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... test@example.com"
-        packages:
-          - epel-release
-          - tmux
-        runcmd:
-          # htop is in EPEL, which the packages step above only just enabled.
-          - dnf install -y htop
+              - ssh-ed25519 AAAAC3Nza... ops@example.com
