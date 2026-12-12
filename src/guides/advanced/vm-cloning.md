@@ -20,20 +20,15 @@ Given a reference to a provisioned source `VirtualMachine` in the same namespace
 2. asks the source VM's Provider to clone the hypervisor VM (`Clone` RPC), sending the target's namespace, name and UID;
 3. when the provider answers, seeds the target's `status.id` with the clone's id and labels the target `virtrigaud.io/adopted=true`, so the VirtualMachine controller adopts the clone instead of creating a second VM.
 
-```
-┌──────────────┐        Clone        ┌────────────────────────┐
-│  VMClone CR  │ ──────────────────▶ │ Provider (vSphere /     │
-│ source.vmRef │  + target identity  │  Proxmox / libvirt)     │
-│              │ ◀────────────────── │  new VM id, stamped     │
-└──────┬───────┘     clone id        └────────────────────────┘
-       │ creates first, binds after
-       ▼
-┌──────────────────────────────────────────────┐
-│ target VirtualMachine CR                       │
-│  labels: virtrigaud.io/adopted=true            │
-│  status.id: <provider clone id> (seeded)       │
-└──────────────────────────────────────────────┘
-```
+<figure class="vr-figure">
+  <ol class="vr-steps">
+    <li><strong>VMClone controller</strong> Creates the target <code>VirtualMachine</code>, still without <code>status.id</code></li>
+    <li class="vr-main"><strong>Provider</strong> Clones the source VM and stamps the copy with the target identity</li>
+    <li><strong>VMClone controller</strong> Writes the clone id into <code>status.id</code> and adds the label <code>virtrigaud.io/<wbr>adopted=true</code></li>
+    <li><strong>VirtualMachine controller</strong> Adopts the clone, and does not create a second VM</li>
+  </ol>
+  <figcaption>The highlighted step is the only one that runs on the hypervisor.</figcaption>
+</figure>
 
 ## Scope and limits
 

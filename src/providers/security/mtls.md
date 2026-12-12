@@ -65,29 +65,23 @@ The referenced Secret may be either a `kubernetes.io/tls`-typed Secret (with an 
 
 ## How enforcement works end-to-end
 
-```
-Provider CR (spec.runtime.service.tls.enabled=true, secretRef → Secret)
-        │
-        ▼
-ProviderReconciler                                  internal/controller/provider_controller.go
-  evaluateTLSPosture() sets the TLSConfigured Condition,
-  mounts the Secret on the provider pod at /etc/virtrigaud/tls
-        │
-        ├──────────────► Manager-side gRPC client          internal/runtime/remote/resolver.go
-        │                  buildTLSConfig() loads tls.crt/tls.key/ca.crt
-        │                  from the Secret and builds a *tls.Config:
-        │                    MinVersion = TLS 1.3
-        │                    RootCAs    = ca.crt
-        │                    Certificates = tls.crt + tls.key (client cert)
-        │                    ServerName = provider Service FQDN
-        │
-        └──────────────► Provider-side gRPC server          sdk/provider/server, middleware
-                           serves mTLS:
-                             MinVersion = TLS 1.3
-                             RequireAndVerifyClientCert
-                             ClientCAs  = ca.crt
-                           validateTLSPeer() enforces the SAN allow-list
-```
+<figure class="vr-figure">
+  <div class="vr-flow">
+    <div class="vr-box"><strong>Provider</strong> <span><code>spec.runtime.service.tls</code> with <code>enabled: true</code> and a <code>secretRef</code></span></div>
+    <div class="vr-link"><span>reconciled by</span></div>
+    <div class="vr-box vr-main"><strong>Provider controller</strong> <span><code>evaluateTLSPosture()</code> sets the <code>TLSConfigured</code> condition. The Secret is mounted in the provider pod at <code>/etc/<wbr>virtrigaud/<wbr>tls</code></span></div>
+    <div class="vr-link"><span>the same Secret on both sides</span></div>
+    <div class="vr-zone">
+      <p class="vr-zone-name">mTLS, TLS 1.3 or later: each side verifies the other</p>
+      <div class="vr-flow vr-row">
+        <div class="vr-box"><strong>Manager, gRPC client</strong> <span>Presents <code>tls.crt</code> and <code>tls.key</code>. Trusts <code>ca.crt</code>. Expects the name of the provider Service</span></div>
+        <div class="vr-link"><span>gRPC call</span></div>
+        <div class="vr-box"><strong>Provider pod, gRPC server</strong> <span>Requires a client certificate signed by <code>ca.crt</code>. <code>validateTLSPeer()</code> then checks the SAN allow-list</span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>The client is built by <code>buildTLSConfig()</code> in <code>internal/runtime/remote/resolver.go</code>, the server by <code>sdk/provider/server</code>.</figcaption>
+</figure>
 
 ### Manager side
 

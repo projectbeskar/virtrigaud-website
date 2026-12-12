@@ -11,19 +11,15 @@ The key constraint is: **VirtRigaud providers read credentials as named files**,
 
 ## How VirtRigaud consumes the Secret
 
-```
-ExternalSecret  ────►  Secret (operator namespace)
-                              │
-                              │ Provider.spec.credentialSecretRef.name = "<Secret name>"
-                              ▼
-                       ProviderReconciler
-                              │
-                              │ mounts the Secret read-only at
-                              │ /etc/virtrigaud/credentials inside the provider pod
-                              ▼
-                       Provider pod reads each Secret key as a FILE
-                       (e.g. /etc/virtrigaud/credentials/username)
-```
+<figure class="vr-figure">
+  <ol class="vr-steps">
+    <li><strong>ExternalSecret</strong> Produces the Secret</li>
+    <li class="vr-main"><strong>Secret</strong> In the namespace of the Provider. <code>credential<wbr>SecretRef</code> names it</li>
+    <li><strong>Provider controller</strong> Mounts it read-only at <code>/etc/<wbr>virtrigaud/<wbr>credentials</code></li>
+    <li><strong>Provider pod</strong> Reads each key as a file, such as <code>username</code></li>
+  </ol>
+  <figcaption>The keys of the highlighted Secret must match the file names that the provider reads.</figcaption>
+</figure>
 
 References (code paths): the controller mounts the Secret in `internal/controller/provider_controller.go`; vSphere reads `username` and `password` (`internal/providers/vsphere/server.go`); libvirt reads `username`, `password`, `ssh-privatekey` and `known_hosts` (`internal/providers/libvirt/virsh.go`, `sshhostkey.go`); Proxmox reads `token_id`, `token_secret`, `username`, `password` (`internal/providers/proxmox/server.go`) and, for its SSH data plane, `ssh_user`, `ssh_password`, `ssh_privatekey`, `known_hosts` (`internal/providers/proxmox/ssh.go`).
 

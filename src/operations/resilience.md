@@ -31,27 +31,25 @@ The circuit breaker was wired onto the gRPC path in v0.3.6 (G6). Its design is u
 
 ### Architecture
 
-```
-VirtualMachine reconciler
-        │
-        │ resolver.GetProvider(ctx, provider)
-        ▼
-remote.Resolver                                  internal/runtime/remote/resolver.go
-        │  cbRegistry.GetOrCreate("rpc",
-        │                          provider.Spec.Type,
-        │                          provider.Name)
-        ▼
-resilience.Registry  ────►  resilience.CircuitBreaker  (one per Provider)
-        │                              │
-        ▼                              │ wraps every RPC via
-grpc.Client                            │ providerCircuitBreakerInterceptor
-        │ chained unary interceptors:  │
-        │   1. requestSentInterceptor      (was the request sent?)
-        │   2. providerRPCMetricsInterceptor ──► virtrigaud_provider_rpc_*
-        │   3. providerCircuitBreakerInterceptor ─► virtrigaud_circuit_breaker_*
-        ▼
-provider-vsphere / provider-libvirt / provider-proxmox
-```
+<figure class="vr-figure">
+  <div class="vr-flow">
+    <div class="vr-box"><strong>VirtualMachine reconciler</strong></div>
+    <div class="vr-link"><span><code>GetProvider</code></span></div>
+    <div class="vr-box"><strong>remote.Resolver</strong> <span>Takes the breaker of this Provider from <code>resilience.Registry</code>, or creates it</span></div>
+    <div class="vr-link"><span>builds</span></div>
+    <div class="vr-zone">
+      <p class="vr-zone-name">grpc.Client: every RPC passes three interceptors, in this order</p>
+      <ol class="vr-steps vr-three">
+        <li><strong>Request sent</strong> <code>requestSent<wbr>Interceptor</code> records whether the request left the manager</li>
+        <li><strong>Metrics</strong> <code>providerRPCMetrics<wbr>Interceptor</code> feeds <code>virtrigaud_<wbr>provider_rpc_*</code></li>
+        <li class="vr-main"><strong>Circuit breaker</strong> <code>providerCircuitBreaker<wbr>Interceptor</code> refuses the call while the breaker is open, and feeds <code>virtrigaud_<wbr>circuit_breaker_*</code></li>
+      </ol>
+    </div>
+    <div class="vr-link"><span>gRPC over mTLS</span></div>
+    <div class="vr-box"><strong>Provider pod</strong> <span>vSphere, libvirt or Proxmox VE</span></div>
+  </div>
+  <figcaption>The resolver is in <code>internal/runtime/remote/resolver.go</code>, the interceptors in <code>internal/transport/grpc/client.go</code>.</figcaption>
+</figure>
 
 Important properties:
 
@@ -133,20 +131,57 @@ When the breaker is Open and an RPC arrives, the interceptor **does not invoke t
 
 ### State machine
 
-```
-       10 consecutive counted failures
-   ┌────────────────────────────────────►┌─────────┐
-   │                                      │  Open   │◄──┐ any counted failure
-┌──┴──────┐                                └────┬────┘   │
-│ Closed  │                                     │        │
-└──┬──────┘                                     │ 60 s since the last failure
-   ▲                                            ▼
-   │ the 3rd admitted trial call succeeds   ┌───────────────┐
-   └────────────────────────────────────────│  Half-Open    │
-                                            │ (≤ 3 trial    │
-                                            │  RPCs)        │
-                                            └───────────────┘
-```
+<figure class="vr-figure">
+  <svg class="vr-wide" viewBox="0 0 688 184" role="img" aria-label="Ten consecutive counted failures take the breaker from Closed to Open. The next RPC after 60 seconds takes it from Open to Half-Open. The third admitted trial call that succeeds closes it. Any counted failure opens it again.">
+    <defs><marker id="vr-breaker-wide" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="vr-tip" d="M0 0 8 4 0 8Z"/></marker></defs>
+    <rect class="vr-ok" x="1" y="70" width="146" height="68" rx="6"/>
+    <text class="vr-name" x="74" y="100">Closed</text>
+    <text class="vr-sub" x="74" y="120">Calls pass</text>
+    <rect class="vr-error" x="271" y="70" width="146" height="68" rx="6"/>
+    <text class="vr-name" x="344" y="100">Open</text>
+    <text class="vr-sub" x="344" y="120">Calls are refused</text>
+    <rect class="vr-warn" x="541" y="70" width="146" height="68" rx="6"/>
+    <text class="vr-name" x="614" y="100">Half-Open</text>
+    <text class="vr-sub" x="614" y="120">Up to 3 trial calls</text>
+    <path class="vr-line" d="M147 104H269" marker-end="url(#vr-breaker-wide)"/>
+    <text class="vr-sub" x="208" y="93">10 counted</text>
+    <text class="vr-sub" x="208" y="122">failures in a row</text>
+    <path class="vr-line" d="M417 104H539" marker-end="url(#vr-breaker-wide)"/>
+    <text class="vr-sub" x="478" y="93">next call</text>
+    <text class="vr-sub" x="478" y="122">after 60 s</text>
+    <path class="vr-line" d="M614 70V30H344V68" marker-end="url(#vr-breaker-wide)"/>
+    <text class="vr-sub" x="479" y="21">any counted failure</text>
+    <path class="vr-line" d="M614 138V182H74V140" marker-end="url(#vr-breaker-wide)"/>
+    <text class="vr-sub" x="344" y="173">third trial call succeeds</text>
+  </svg>
+  <svg class="vr-narrow" viewBox="0 0 340 340" role="img" aria-label="Ten consecutive counted failures take the breaker from Closed to Open. The next RPC after 60 seconds takes it from Open to Half-Open. The third admitted trial call that succeeds closes it. Any counted failure opens it again.">
+    <defs><marker id="vr-breaker-narrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="vr-tip" d="M0 0 8 4 0 8Z"/></marker></defs>
+    <rect class="vr-ok" x="90" y="10" width="160" height="64" rx="6"/>
+    <text class="vr-name" x="170" y="38">Closed</text>
+    <text class="vr-sub" x="170" y="58">Calls pass</text>
+    <rect class="vr-error" x="90" y="142" width="160" height="64" rx="6"/>
+    <text class="vr-name" x="170" y="170">Open</text>
+    <text class="vr-sub" x="170" y="190">Calls are refused</text>
+    <rect class="vr-warn" x="90" y="274" width="160" height="64" rx="6"/>
+    <text class="vr-name" x="170" y="302">Half-Open</text>
+    <text class="vr-sub" x="170" y="322">Up to 3 trial calls</text>
+    <path class="vr-line" d="M170 74V140" marker-end="url(#vr-breaker-narrow)"/>
+    <text class="vr-sub vr-start" x="180" y="104">10 counted</text>
+    <text class="vr-sub vr-start" x="180" y="121">failures in a row</text>
+    <path class="vr-line" d="M170 206V272" marker-end="url(#vr-breaker-narrow)"/>
+    <text class="vr-sub vr-start" x="180" y="236">next call</text>
+    <text class="vr-sub vr-start" x="180" y="253">after 60 s</text>
+    <path class="vr-line" d="M250 306H278V174H252" marker-end="url(#vr-breaker-narrow)"/>
+    <text class="vr-sub vr-start" x="286" y="229">any</text>
+    <text class="vr-sub vr-start" x="286" y="246">counted</text>
+    <text class="vr-sub vr-start" x="286" y="263">failure</text>
+    <path class="vr-line" d="M90 306H72V42H88" marker-end="url(#vr-breaker-narrow)"/>
+    <text class="vr-sub vr-end" x="64" y="162">third</text>
+    <text class="vr-sub vr-end" x="64" y="179">trial call</text>
+    <text class="vr-sub vr-end" x="64" y="196">succeeds</text>
+  </svg>
+  <figcaption>The 60 seconds run from the last counted failure.</figcaption>
+</figure>
 
 - **Closed** — Normal operation. Each counted failure increments a counter; reaching 10 consecutive transitions to Open. A success resets the counter.
 - **Open** — Fast-fail mode. RPCs return `Unavailable` without hitting the provider. After 60 s, the *next* RPC admits the breaker to Half-Open and counts as the first half-open call.
