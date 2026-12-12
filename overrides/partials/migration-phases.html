@@ -1,0 +1,11 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+<ol class="vr-phases" aria-label="Migration phases">
+  {%- for phase in ["Validating", "Snapshotting", "Exporting"] %}
+  <li class="vr-phase" data-state="done">{{ phase }}</li>{% endfor %}
+  <li class="vr-phase" data-state="current" aria-current="step">Importing</li>
+  {%- for phase in ["Creating", "Validating-Target", "Ready"] %}
+  <li class="vr-phase">{{ phase }}</li>{% endfor %}
+</ol>

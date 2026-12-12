@@ -1,0 +1,22 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+{% from "partials/macros.html" import term, head %}
+<section class="band">
+  <div class="wrap split split--center">
+    <div class="band-head">
+      {{ head("Start", "Install it in two commands") }}
+      <p>Then connect your first provider and create a VM.</p>
+      <div class="actions">
+        <a class="vr-btn vr-btn--primary vr-btn--lg" href="{{ 'docs/start/quickstart.md' | to }}">Follow the quickstart</a>
+        <a class="vr-btn vr-btn--secondary vr-btn--lg" href="{{ 'docs/index.md' | to }}">Read the docs</a>
+      </div>
+    </div>
+    {% call term("install") %}<span class="vr-prompt">$ </span>helm repo add virtrigaud https://virtrigaud.github.io/virtrigaud
+<span class="vr-prompt">$ </span>helm install virtrigaud virtrigaud/virtrigaud \
+    --version {{ release.chart_version }} \
+    --namespace virtrigaud-system --create-namespace
+<span class="vr-prompt">$ </span>kubectl get pods --namespace virtrigaud-system{% endcall %}
+  </div>
+</section>

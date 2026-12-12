@@ -1,62 +1,31 @@
 # Copyright (c) 2026 VirtRigaud Creators
 # SPDX-License-Identifier: Apache-2.0
 
-# vSphere Static IP Example
-#
-# Demonstrates assigning a static IPv4 address to a vSphere VM via the
-# guestinfo.network.* mechanism. The address fields are set INLINE on the
-# VirtualMachine's spec.networks[] entry — VirtRigaud writes them as guestinfo
-# properties (guestinfo.network.ip/prefix/gateway/dns) at create time.
-#
-# ⚠️  Guest-side requirement:
-#   The template must contain a boot-time agent that reads guestinfo.network.*
-#   (via `vmware-rpctool "info-get guestinfo.network.ip"`) and configures the
-#   interface. Stock cloud images do NOT do this by default. See
-#   the vSphere provider page ("Static IP Assignment (guestinfo)") for a ready
-#   to bake-in systemd unit + netplan generator.
-#
-# Requires an active vSphere environment.
-
-apiVersion: infra.virtrigaud.io/v1beta1
-kind: VMNetworkAttachment
-metadata:
-  name: app-network
-  namespace: default
-spec:
-  network:
-    vsphere:
-      portgroup: "VM Network"
-
----
+# A vSphere VM with a static address, set through guestinfo on the first boot.
+# Change the address, prefix, gateway and DNS servers to match the port group.
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VirtualMachine
 metadata:
-  name: vsphere-static-ip-vm
+  name: web-01
   namespace: default
 spec:
   providerRef:
     name: vsphere-prod
   classRef:
-    name: standard-vm
+    name: web-tier
   imageRef:
-    name: ubuntu-22-04-template
+    name: ubuntu-24
   powerState: "On"
-
   networks:
-    - name: app
-      # networkRef is optional. Omit it to keep the template's existing NIC and
-      # only push the static IP settings below into guestinfo.
+    - name: app-net
       networkRef:
-        name: app-network
-      ipAddress: "198.51.100.50"    # -> guestinfo.network.ip
-      prefix: 24                      # -> guestinfo.network.prefix (CIDR length)
-      gateway: "198.51.100.1"        # -> guestinfo.network.gateway
-      dns: "192.0.2.10,8.8.8.8"     # -> guestinfo.network.dns (comma-separated)
-
-  # Optional: cloud-init runs alongside the guestinfo network keys. The two are
-  # independent — an image may honour either or both.
+        name: app-net
+      ipAddress: 192.0.2.50
+      prefix: 24
+      gateway: 192.0.2.1
+      dns: 192.0.2.10,192.0.2.11
   userData:
     cloudInit:
       inline: |
         #cloud-config
-        hostname: vsphere-static-ip-vm
+        hostname: web-01

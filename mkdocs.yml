@@ -1,198 +1,194 @@
 # Copyright (c) 2026 VirtRigaud Creators
 # SPDX-License-Identifier: Apache-2.0
 
-site_name: VirtRigaud Documentation
-site_description: Kubernetes operator for managing virtual machines across multiple hypervisors
-site_author: William Rizzo, Erick Bourgeois, VirtRigaud Contributors
+site_name: VirtRigaud
+site_description: VirtRigaud manages virtual machines on vSphere, libvirt/KVM and Proxmox VE through one Kubernetes API.
+site_author: VirtRigaud contributors
 site_url: https://virtrigaud.io/
+copyright: Copyright &copy; 2024-2026 VirtRigaud contributors
 
-repo_name: virtrigaud/virtrigaud
-repo_url: https://github.com/virtrigaud/virtrigaud
+repo_name: VirtRigaud/virtrigaud
+repo_url: https://github.com/VirtRigaud/virtrigaud
 # The pages live in the website repository, not in repo_url (the project).
 edit_uri: https://github.com/projectbeskar/virtrigaud-website/edit/main/src/
 
+docs_dir: src
+site_dir: site
+use_directory_urls: !ENV [VR_DIRECTORY_URLS, true]
+
+# The theme is Material for MkDocs for search, code copy and the sidebars. The
+# look is the VirtRigaud design system: overrides/ holds the templates and
+# src/design/ the styles.
 theme:
   name: material
-  # VirtRigaud design system: https://github.com/VirtRigaud/design
-  logo: assets/logos/virtrigaud-icon-reversed.svg
-  favicon: assets/logos/virtrigaud-icon-small-light.svg
-  # No request to Google Fonts: stylesheets/fonts.css serves Inter and JetBrains Mono.
+  custom_dir: overrides
   font: false
-  palette:
-    # Light mode
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
-    # Dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/brightness-4
-        name: Switch to light mode
+  favicon: design/logos/virtrigaud-icon-small-light.svg
   features:
-    - navigation.instant
-    - navigation.tracking
-    - navigation.tabs
-    - navigation.sections
-    - navigation.expand
-    - navigation.top
-    - search.suggest
-    - search.highlight
     - content.code.copy
-    - content.action.edit
+    - search.highlight
     - toc.follow
-  icon:
-    repo: fontawesome/brands/github
 
-extra:
-  # version:
-  #   provider: mike
-  social:
-    - icon: fontawesome/brands/github
-      link: https://github.com/virtrigaud/virtrigaud
-    # NOTE: no Slack channel exists for VirtRigaud; do not add one.
-    # PR #9 + Phase 7 confirmed this; use GitHub Issues/Discussions instead.
+hooks:
+  - tools/site_hooks.py
+
+extra_css:
+  - design/fonts/fonts.css
+  - design/tokens.css
+  - design/components.css
+  - design/site.css
+  - design/figures.css
 
 markdown_extensions:
-  - abbr
   - admonition
   - attr_list
-  - def_list
-  - footnotes
   - md_in_html
   - toc:
-      permalink: true
+      title: On this page
+      permalink: "#"
+      permalink_title: Link to this section
       toc_depth: 3
-  - pymdownx.arithmatex:
-      generic: true
-  - pymdownx.betterem:
-      smart_enable: all
-  - pymdownx.caret
+  - pymdownx.betterem
   - pymdownx.details
-  - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.highlight:
-      anchor_linenums: true
-      line_spans: __span
       pygments_lang_class: true
   - pymdownx.inlinehilite
-  - pymdownx.keys
-  - pymdownx.mark
-  - pymdownx.smartsymbols
   - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
-  - pymdownx.tasklist:
-      custom_checkbox: true
-  - pymdownx.tilde
 
 plugins:
-  - search:
-      lang: en
+  - search
   - minify:
       minify_html: true
-  - git-revision-date-localized:
-      enable_creation_date: true
-      type: timeago
-      fallback_to_build_date: true
-      enable_git_follow: false
-      strict: false
+  # Addresses of the site before it was rewritten. Keep them: other sites link to them.
+  - redirects:
+      redirect_maps:
+        getting-started/index.md: docs/start/quickstart.md
+        getting-started/install-helm-only.md: docs/start/install.md
+        getting-started/basic-vm-example.md: docs/vms/create.md
+        getting-started/helm-crd-upgrades.md: docs/operate/upgrade.md
+        examples/index.md: docs/reference/examples.md
+        examples/advanced/index.md: docs/reference/examples.md
+        guides/index.md: docs/index.md
+        guides/vm-snapshots.md: docs/vms/snapshots.md
+        guides/vm-status.md: docs/vms/status.md
+        guides/security-model.md: docs/security/index.md
+        guides/advanced/advanced-lifecycle.md: docs/vms/lifecycle.md
+        guides/advanced/vm-cloning.md: docs/vms/clones.md
+        guides/advanced/nested-virtualization.md: docs/vms/hardware.md
+        guides/advanced/graceful-shutdown.md: docs/vms/lifecycle.md
+        guides/advanced/remote-providers.md: docs/start/concepts.md
+        guides/clustered/index.md: docs/clustered/index.md
+        guides/clustered/placement.md: docs/clustered/placement.md
+        guides/clustered/operations.md: docs/clustered/operate.md
+        guides/clustered/backup-restore.md: docs/clustered/operate.md
+        providers/vsphere.md: docs/providers/vsphere.md
+        providers/libvirt.md: docs/providers/libvirt.md
+        providers/proxmox.md: docs/providers/proxmox.md
+        providers/providers-capabilities.md: docs/providers/index.md
+        providers/tutorial.md: docs/develop/provider.md
+        providers/versioning.md: docs/develop/provider-versions.md
+        providers/security/bearer-token.md: docs/security/tls.md
+        providers/security/mtls.md: docs/security/tls.md
+        providers/security/external-secrets.md: docs/security/credentials.md
+        providers/security/network-policies.md: docs/security/network-policies.md
+        migration/user-guide.md: docs/migration/index.md
+        migration/vm-migration-guide.md: docs/migration/index.md
+        migration/clustered-target.md: docs/clustered/migrate.md
+        migration/api-reference.md: docs/migration/reference.md
+        operations/index.md: docs/index.md
+        operations/observability.md: docs/operate/observability.md
+        operations/resilience.md: docs/operate/resilience.md
+        operations/upgrade.md: docs/operate/upgrade.md
+        operations/security.md: docs/security/index.md
+        operations/vsphere-hardware-version.md: docs/vms/hardware.md
+        operations/libvirt-host-prepare.md: docs/providers/libvirt-host.md
+        references/crds.md: docs/reference/resources.md
+        references/cli-tools.md: docs/reference/cli.md
+        references/catalog.md: docs/providers/index.md
+        references/generated-crd-docs.md: docs/reference/api.md
+        references/grpc-api-guide.md: docs/reference/grpc.md
+        references/grpc-api.md: docs/reference/grpc-api.md
+        api-reference/cli.md: docs/reference/cli.md
+        api-reference/metrics.md: docs/reference/metrics.md
+        development/index.md: docs/develop/index.md
+        development/building-locally.md: docs/develop/index.md
+        development/testing-locally.md: docs/develop/index.md
+        development/contributing.md: docs/develop/contributing.md
+        development/providers.md: docs/develop/provider.md
 
-# Site directory structure
-docs_dir: src
-site_dir: site
-
-# Validation settings
+# CI builds with --strict, so each of these stops the build.
 validation:
   nav:
-    omitted_files: info
+    omitted_files: warn
     not_found: warn
-    absolute_links: info
+    absolute_links: warn
   links:
     not_found: warn
-    absolute_links: info
-    unrecognized_links: info
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
 
-# Navigation structure
+# Product pages are not in the documentation's navigation.
+not_in_nav: |
+  /index.md
+  /how-it-works.md
+  /providers.md
+  /migration.md
+  /security.md
+  /community.md
+
 nav:
-  - Home: index.md
-  - Getting Started:
-      - 15-Minute Quickstart: getting-started/index.md
-      - Installation Guide: getting-started/install-helm-only.md
-      - Basic VM Example: getting-started/basic-vm-example.md
-      - Helm CRD Upgrades: getting-started/helm-crd-upgrades.md
-      - Examples:
-          - Basic Examples: examples/index.md
-          - Advanced Examples: examples/advanced/index.md
-  - Guides:
-      - Overview: guides/index.md
-      - Provider Guides:
-          - vSphere Provider: providers/vsphere.md
-          - Libvirt Provider: providers/libvirt.md
-          - Proxmox VE Provider: providers/proxmox.md
-          - Provider Capabilities Matrix: providers/providers-capabilities.md
-          - Provider Tutorial: providers/tutorial.md
-          - Provider Versioning: providers/versioning.md
-      - Advanced Topics:
-          - VM Lifecycle Management: guides/advanced/advanced-lifecycle.md
-          - VM Cloning: guides/advanced/vm-cloning.md
-          - Nested Virtualization: guides/advanced/nested-virtualization.md
-          - Graceful Shutdown: guides/advanced/graceful-shutdown.md
-          - Remote Providers: guides/advanced/remote-providers.md
-      - Operating VMs:
-          - VM Snapshots and Revert: guides/vm-snapshots.md
-          - VM Status Reference: guides/vm-status.md
-          - Security Model and Multi-Tenancy: guides/security-model.md
-      - Clustered Libvirt (Experimental):
-          - Overview and Setup: guides/clustered/index.md
-          - Placement: guides/clustered/placement.md
-          - Operations and Troubleshooting: guides/clustered/operations.md
-          - Backup, Restore and Re-attach: guides/clustered/backup-restore.md
-  - VM Migration:
-      - User Guide: migration/user-guide.md
-      - Migration Guide: migration/vm-migration-guide.md
-      - Migrating into a Clustered Provider: migration/clustered-target.md
-      - API Reference: migration/api-reference.md
-  - Operations:
-      - Overview: operations/index.md
-      - Observability: operations/observability.md
-      - Resilience: operations/resilience.md
-      - Upgrade Guide: operations/upgrade.md
-      - vSphere Hardware Versions: operations/vsphere-hardware-version.md
-      - Libvirt Host Preparation: operations/libvirt-host-prepare.md
-      - Security:
-          - Overview: operations/security.md
-          - Bearer Token Authentication: providers/security/bearer-token.md
-          - mTLS Configuration: providers/security/mtls.md
-          - External Secrets: providers/security/external-secrets.md
-          - Network Policies: providers/security/network-policies.md
-  - References:
-      - Custom Resource Definitions: references/crds.md
-      - CLI Tools Reference: references/cli-tools.md
-      - CLI API Reference: api-reference/cli.md
-      - Metrics Catalog: api-reference/metrics.md
-      - Provider Catalog: references/catalog.md
-      - Full CRD Reference: references/generated-crd-docs.md
-      - Provider gRPC API Guide: references/grpc-api-guide.md
-      - Provider gRPC API: references/grpc-api.md
-  - Development:
-      - Overview: development/index.md
-      - Building Locally: development/building-locally.md
-      - Contributing Guide: development/contributing.md
-      - Testing Locally: development/testing-locally.md
-      - Provider Development: development/providers.md
-
-# Extra configuration
-extra_css:
-  - stylesheets/fonts.css
-  - stylesheets/extra.css
-
-# Copyright
-copyright: Copyright &copy; 2024-2026 VirtRigaud Contributors
+  - Start:
+      - Overview: docs/index.md
+      - Quickstart: docs/start/quickstart.md
+      - Install: docs/start/install.md
+      - Concepts: docs/start/concepts.md
+  - Providers:
+      - Choose and connect: docs/providers/index.md
+      - vSphere: docs/providers/vsphere.md
+      - libvirt/KVM: docs/providers/libvirt.md
+      - Prepare a libvirt host: docs/providers/libvirt-host.md
+      - Proxmox VE: docs/providers/proxmox.md
+  - Virtual machines:
+      - Create a VM: docs/vms/create.md
+      - Hardware and firmware: docs/vms/hardware.md
+      - Power, resize, delete, adopt: docs/vms/lifecycle.md
+      - Snapshots: docs/vms/snapshots.md
+      - Clones: docs/vms/clones.md
+      - Status and conditions: docs/vms/status.md
+  - Migration:
+      - Migrate a VM: docs/migration/index.md
+      - Staging storage: docs/migration/storage.md
+      - Options, phases, recovery: docs/migration/reference.md
+  - Operate:
+      - Observability: docs/operate/observability.md
+      - Failure handling: docs/operate/resilience.md
+      - Upgrade: docs/operate/upgrade.md
+      - Troubleshooting: docs/operate/troubleshooting.md
+  - Security:
+      - Security model: docs/security/index.md
+      - Credentials: docs/security/credentials.md
+      - Mutual TLS: docs/security/tls.md
+      - Network policies: docs/security/network-policies.md
+      - Verify what you run: docs/security/supply-chain.md
+  - Clustered libvirt:
+      - Overview and setup: docs/clustered/index.md
+      - Placement: docs/clustered/placement.md
+      - Operate and recover: docs/clustered/operate.md
+      - Migrate into a cluster: docs/clustered/migrate.md
+  - Reference:
+      - Custom resources: docs/reference/resources.md
+      - Every field: docs/reference/api.md
+      - Helm values: docs/reference/helm-values.md
+      - Example manifests: docs/reference/examples.md
+      - CLI tools: docs/reference/cli.md
+      - Metrics: docs/reference/metrics.md
+      - Provider contract: docs/reference/grpc.md
+      - Every gRPC message: docs/reference/grpc-api.md
+  - Develop:
+      - Build and test: docs/develop/index.md
+      - Contribute: docs/develop/contributing.md
+      - Write a provider: docs/develop/provider.md
+      - Provider versions: docs/develop/provider-versions.md

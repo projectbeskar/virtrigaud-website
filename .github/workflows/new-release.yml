@@ -1,0 +1,109 @@
+# Copyright (c) 2026 VirtRigaud Creators
+# SPDX-License-Identifier: Apache-2.0
+#
+# When VirtRigaud has a new release, open a pull request that moves the site to
+# it. The pull request carries the new version, the images in the examples and
+# the regenerated reference, so its diff shows what changed in the API. A person
+# updates the prose, opens the preview and merges. Nothing here publishes.
+#
+# Repository setting this needs: Actions > General > "Allow GitHub Actions to
+# create and approve pull requests". Without it the branch is pushed and the
+# run fails with a link to open the pull request by hand.
+
+name: New release
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to describe, such as v1.2.3. Empty for the latest.
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: new-release
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # push the branch
+      pull-requests: write  # open the pull request
+      actions: write        # start the Site checks on it
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Compare with the latest release
+        id: release
+        run: |
+          # "latest" never names a release candidate.
+          tag="${INPUT_TAG:-$(gh api repos/VirtRigaud/virtrigaud/releases/latest --jq .tag_name)}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$tag is not a release tag"; exit 1; }
+          old="$(tr -d '[:space:]' < VIRTRIGAUD_VERSION)"
+          branch="release/$tag"
+          if [ "$tag" = "$old" ]; then
+            echo "The site already describes $tag."; new=false
+          elif [ -z "$INPUT_TAG" ] && [ "$(printf '%s\n' "$tag" "$old" | sort -V | tail -1)" = "$old" ]; then
+            echo "The site describes $old, which is newer than $tag."; new=false
+          elif git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "$branch exists already."; new=false
+          else
+            new=true
+          fi
+          { echo "new=$new"; echo "tag=$tag"; echo "old=$old"; echo "branch=$branch"; } >> "$GITHUB_OUTPUT"
+
+      - name: Check out VirtRigaud at that release
+        if: steps.release.outputs.new == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: VirtRigaud/virtrigaud
+          ref: ${{ steps.release.outputs.tag }}
+          path: virtrigaud
+          persist-credentials: false
+
+      - if: steps.release.outputs.new == 'true'
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+        with:
+          go-version-file: virtrigaud/go.mod
+          cache: false
+
+      - name: Move the site to the release
+        if: steps.release.outputs.new == 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+          OLD: ${{ steps.release.outputs.old }}
+          BRANCH: ${{ steps.release.outputs.branch }}
+        run: |
+          tools/set-release.sh "$TAG"
+          make tools
+          PATH="$(go env GOPATH)/bin:$PATH" tools/generate.sh virtrigaud
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$BRANCH"
+          git add VIRTRIGAUD_VERSION src
+          git commit --signoff --message "docs: describe VirtRigaud $TAG"
+          git push origin "$BRANCH"
+          # A push made with this token does not start other workflows, so start the checks here.
+          gh workflow run site.yml --ref "$BRANCH"
+          cat > "$RUNNER_TEMP/body.md" <<BODY
+          VirtRigaud $TAG is out: https://github.com/VirtRigaud/virtrigaud/releases/tag/$TAG
+
+          This moves the site from $OLD to $TAG: the version, the images in the examples and the generated reference. Merging publishes it.
+
+          - [ ] Read the release notes and the upgrade notes
+          - [ ] Read the diff of \`src/docs/reference/api.md\` and \`grpc-api.md\`, and update the pages that describe what changed
+          - [ ] Rewrite the version section of \`src/docs/operate/upgrade.md\` for $OLD to $TAG
+          - [ ] Check the capabilities table in \`overrides/partials/capabilities.html\`
+          - [ ] Open the preview: the Site run on this branch has it as an artifact
+          BODY
+          gh pr create --base main --head "$BRANCH" --title "docs: describe VirtRigaud $TAG" --body-file "$RUNNER_TEMP/body.md" || {
+            echo "::error::The branch is pushed, but Actions may not open pull requests here. Open it: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BRANCH?expand=1"
+            exit 1
+          }

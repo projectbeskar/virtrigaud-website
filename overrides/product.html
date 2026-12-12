@@ -1,0 +1,14 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+{# The frame of a product page: no sidebar, no reading column. #}
+{% extends "main.html" %}
+{% block site_nav %}
+  <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+    <div class="md-sidebar__scrollwrap"><div class="md-sidebar__inner">{% include "partials/nav.html" %}</div></div>
+  </div>
+{% endblock %}
+{% block container %}
+  <div class="vr site" id="content" data-md-component="content">{% block body %}{% endblock %}</div>
+{% endblock %}

@@ -1,210 +1,86 @@
 # Copyright (c) 2026 VirtRigaud Creators
 # SPDX-License-Identifier: Apache-2.0
 
-# Complete LibVirt/KVM Provider Example
-# This example demonstrates VM creation using the LibVirt provider
-#
-# 📝 NOTE: Requires LibVirt Daemon Access
-# The LibVirt provider connects to libvirtd (local or remote). For local development,
-# install libvirt-daemon-system. See docs/providers/libvirt.md for setup details.
-#
-# ⚠️  SCHEMA UPDATE: This example has been updated to match the current v1beta1 CRD schema.
-# Key changes: endpoint format, memory/disk sizes use resource.Quantity, 
-# nested structure for source/network configs, and proper field naming.
-
-# First, create the credentials secret (for remote connections)
-apiVersion: v1
-kind: Secret
-metadata:
-  name: libvirt-creds
-  namespace: default
-type: Opaque
-stringData:
-  username: "virtrigaud"
-  password: "your-password-here"
-  # For TLS connections (optional):
-  # tls.crt: |
-  #   -----BEGIN CERTIFICATE-----
-  #   ...
-  #   -----END CERTIFICATE-----
-  # tls.key: |
-  #   -----BEGIN PRIVATE KEY-----
-  #   ...
-  #   -----END PRIVATE KEY-----
-
----
-# Define the Libvirt provider
+# A VM on libvirt/KVM from start to finish: Provider, class, image, network and VM.
+# Change the host name, the Secret names and the SSH public key. The host needs the
+# seed directory and packages from the quickstart. Create the Secrets first:
+#   kubectl create secret generic libvirt-creds --from-literal=username=virtrigaud \
+#     --from-file=ssh-privatekey=./virtrigaud-key --from-file=known_hosts=./known_hosts
+#   kubectl create secret generic libvirt-lab-tls --from-file=tls.crt --from-file=tls.key --from-file=ca.crt
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: Provider
 metadata:
-  name: libvirt-local
+  name: libvirt-lab
   namespace: default
 spec:
   type: libvirt
-  endpoint: qemu:///system  # Local connection
-  # For remote connections:
-  # endpoint: qemu+ssh://user@kvm-host.example.com/system
-  # endpoint: qemu+tcp://kvm-host.example.com:16509/system
-  # endpoint: qemu+tls://kvm-host.example.com:16514/system
+  endpoint: qemu+ssh://virtrigaud@kvm-01.example.com/system
   credentialSecretRef:
     name: libvirt-creds
-  defaults:
-    cluster: default
-  rateLimit:
-    qps: 5
-    burst: 10
   runtime:
-    mode: Remote
-    image: "ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3"
+    image: ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3
     service:
-      port: 9090
-      # A Provider with NO tls block fails to reconcile (TLSConfigured=False, Reason=TLSBlockMissing).
-      # Set tls.enabled: false only to keep plaintext (dev/lab).
       tls:
         enabled: true
         secretRef:
-          name: provider-libvirt-tls   # Secret with tls.crt, tls.key, ca.crt
-        insecureSkipVerify: false
-    # Directories a VMImage `source.libvirt.path` may point into (image files
-    # must sit DIRECTLY in one of them; the path is resolved on the host, so
-    # symlinks cannot escape). Comma- or colon-separated; the default when unset
-    # is /var/lib/libvirt/images. List the pool directory ImagePrepare writes
-    # into too if you use URL-sourced images. See docs/image-preparation.md.
-    #
-    # Host directory VMs' cloud-init seeds (user-data, which may carry secrets)
-    # are built in, private. It must exist on every libvirt host, owned by the
-    # provider's SSH user, mode 0711 (creates are refused otherwise):
-    #   install -d -m 0711 -o <ssh user> -g <ssh user> /var/lib/libvirt/virtrigaud-seeds
-    # The default when unset is /var/lib/libvirt/virtrigaud-seeds. See
-    # docs/libvirt-domain-ownership.md#cloud-init-seed-directory.
-    # env:
-    #   - name: VIRTRIGAUD_LIBVIRT_IMAGE_DIRS
-    #     value: "/var/lib/libvirt/images,/srv/golden-images"
-    #   - name: VIRTRIGAUD_LIBVIRT_SEED_DIR
-    #     value: "/var/lib/libvirt/virtrigaud-seeds"
-
+          name: libvirt-lab-tls
 ---
-# Define a VM class for KVM
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VMClass
 metadata:
-  name: kvm-small
+  name: web-tier
   namespace: default
 spec:
   cpu: 2
-  memory: "2Gi"  # Uses Kubernetes resource.Quantity format
-  firmware: BIOS  # Can be BIOS or UEFI
+  memory: 4Gi
   diskDefaults:
-    type: thin
-    size: "20Gi"  # Uses Kubernetes resource.Quantity format
-  guestToolsPolicy: install
-  extraConfig:
-    "autostart": "false"
-
+    size: 20Gi
 ---
-# Define the VM image for Libvirt
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VMImage
 metadata:
-  name: ubuntu-20-kvm
+  name: ubuntu-24
   namespace: default
 spec:
   source:
     libvirt:
-      # Absolute path of a base image on the libvirt host. It must resolve to a
-      # regular, self-contained image file directly inside an allowed image
-      # directory (VIRTRIGAUD_LIBVIRT_IMAGE_DIRS on the provider, default
-      # /var/lib/libvirt/images), must not be a disk of any existing VM, and
-      # must not use a VirtRigaud-reserved name (*-disk.qcow2,
-      # *-migrated.qcow2, dotfiles). It is copied into each VM's own disk.
-      path: "/var/lib/libvirt/images/ubuntu-20.04-cloudimg.qcow2"
+      url: https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img
       format: qcow2
-      # Alternative: download from URL
-      # url: "https://cloud-images.ubuntu.com/focal/current/focal-server-cloudimg-amd64.img"
-      # checksum: "abcd1234..."
-      # checksumType: sha256
-  prepare:
-    onMissing: Fail  # Options: Import, Fail, Wait (previously importIfMissing)
-
 ---
-# Define network attachment for Libvirt
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VMNetworkAttachment
 metadata:
-  name: kvm-default-network
+  name: lab-net
   namespace: default
 spec:
   network:
-    type: bridged
     libvirt:
-      networkName: "default"  # Use Libvirt default network
-      model: virtio           # Network device model
-  ipAllocation:
-    type: DHCP
-
+      networkName: default
 ---
-# Create the virtual machine
 apiVersion: infra.virtrigaud.io/v1beta1
 kind: VirtualMachine
 metadata:
-  name: ubuntu-kvm-vm
+  name: web-01
   namespace: default
 spec:
   providerRef:
-    name: libvirt-local
+    name: libvirt-lab
   classRef:
-    name: kvm-small
+    name: web-tier
   imageRef:
-    name: ubuntu-20-kvm
+    name: ubuntu-24
   networks:
-    - name: kvm-default-network
+    - name: lab-net
       networkRef:
-        name: kvm-default-network
-      # IP allocation handled by VMNetworkAttachment
-  # NOTE: the libvirt provider does not attach spec.disks. The VM is created
-  # with its root disk only and reports DisksApplied=False /
-  # NotSupportedByProvider. The entry below is kept to show the field.
-  disks:
-    - name: extra-storage
-      sizeGiB: 50
-      type: thin
-  powerState: "On"  # Quote to ensure string type
+        name: lab-net
+  powerState: "On"
   userData:
     cloudInit:
       inline: |
         #cloud-config
-        hostname: ubuntu-kvm-vm
-        fqdn: ubuntu-kvm-vm.local
-        
         users:
-          - name: ubuntu
+          - name: ops
             sudo: ALL=(ALL) NOPASSWD:ALL
             shell: /bin/bash
-            lock_passwd: false
-            passwd: $6$rounds=4096$saltysalt$hash... # Set your password hash
             ssh_authorized_keys:
-              - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAB... # Add your SSH key here
-              
-        packages:
-          - qemu-guest-agent
-          - curl
-          - wget
-          - htop
-          - nginx
-          
-        runcmd:
-          - systemctl enable qemu-guest-agent
-          - systemctl start qemu-guest-agent
-          - systemctl enable nginx
-          - systemctl start nginx
-          - echo "<h1>Hello from KVM!</h1>" > /var/www/html/index.html
-          - ufw allow 22/tcp
-          - ufw allow 80/tcp
-          - ufw --force enable
-          
-        final_message: "KVM VM is ready! SSH: ssh ubuntu@<ip>"
-        
-  tags:
-    - environment:test
-    - hypervisor:kvm
-    - managed-by:virtrigaud
+              - ssh-ed25519 AAAAC3Nza... ops@example.com

@@ -1,0 +1,16 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+<div class="layers" role="img" aria-label="You write resources to the Kubernetes API. The manager watches them and calls one provider pod for each Provider over gRPC with mutual TLS. Each provider pod holds its own credentials and talks to its own hypervisor.">
+  <div class="layer"><span class="n">Kubernetes</span>
+    <div class="slab">VirtualMachine</div><div class="slab">VMClass</div><div class="slab">VMImage</div><div class="slab">Provider</div></div>
+  <div class="seam">watch and status</div>
+  <div class="layer layer--signal"><span class="n">Manager</span><div class="slab slab--wide">Reconciles every resource. Holds no connection to a hypervisor.</div></div>
+  <div class="seam">gRPC with mutual TLS</div>
+  <div class="layer layer--accent"><span class="n">Providers</span>
+    <div class="slab">vsphere-prod</div><div class="slab">libvirt-lab</div><div class="slab">pve-lab</div></div>
+  <div class="seam">the hypervisor's own API</div>
+  <div class="layer"><span class="n">Hypervisors</span>
+    <div class="slab">vCenter</div><div class="slab">libvirt / KVM host</div><div class="slab">Proxmox VE</div></div>
+</div>

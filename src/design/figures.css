@@ -1,0 +1,432 @@
+/* Figures. Drawn by hand in the page, so that they follow the theme and need no script. */
+.md-typeset .vr-figure {
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 1.2rem 0;
+  text-align: left;
+}
+
+.md-typeset .vr-figure figcaption {
+  max-width: none;
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-style: normal;
+}
+
+.vr-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.vr-figure .vr-narrow {
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+@media (max-width: 44.984375em) {
+  .vr-figure .vr-wide {
+    display: none;
+  }
+}
+
+@media (min-width: 45em) {
+  .vr-figure .vr-narrow {
+    display: none;
+  }
+}
+
+.vr-figure rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+}
+
+.vr-figure rect.vr-zone {
+  fill: var(--side);
+  stroke: var(--line);
+}
+
+.vr-figure rect.vr-main {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.vr-figure rect.vr-ok {
+  fill: var(--ok-bg);
+  stroke: var(--ok);
+}
+
+.vr-figure rect.vr-warn {
+  fill: var(--warn-bg);
+  stroke: var(--warn);
+}
+
+.vr-figure rect.vr-error {
+  fill: var(--danger-bg);
+  stroke: var(--danger);
+}
+
+.vr-figure text {
+  fill: var(--ink);
+}
+
+.vr-figure text.vr-sub {
+  fill: var(--sub);
+}
+
+.vr-figure text.vr-main {
+  fill: var(--on-accent);
+}
+
+.vr-figure .vr-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.vr-figure .vr-mono {
+  font-family: var(--font-mono);
+}
+
+.vr-figure .vr-start {
+  text-anchor: start;
+}
+
+.vr-figure .vr-end {
+  text-anchor: end;
+}
+
+.vr-figure .vr-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.vr-figure .vr-tip {
+  fill: var(--muted);
+}
+
+/* Two sequences of the same four phases: rows on a wide screen, columns on a
+   narrow one. The subgrid keeps the phases level with each other. */
+.vr-lanes {
+  --gap: 1rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0 var(--gap);
+}
+
+.vr-lanes section,
+.md-typeset .vr-lanes ol {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .vr-lanes .vr-lane-name {
+  grid-column: 1 / -1;
+  margin: 0 0 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.vr-lanes section + section {
+  margin-top: 1rem;
+}
+
+[dir] .md-typeset .vr-lanes ol li {
+  position: relative;
+  margin: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-base);
+  background-color: var(--surface);
+  color: var(--sub);
+  font-size: 0.65rem;
+  line-height: 1.45;
+}
+
+.md-typeset .vr-lanes li strong {
+  display: block;
+  color: var(--ink);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+[dir] .md-typeset .vr-lanes ol li.vr-main,
+.md-typeset .vr-lanes li.vr-main strong {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.vr-lanes li + li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(var(--gap) / -2 - 4px);
+  border: 5px solid transparent;
+  border-left: 7px solid var(--muted);
+  border-right: 0;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 44.984375em) {
+  .vr-lanes {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto repeat(4, auto);
+    gap: var(--gap) 0.6rem;
+  }
+
+  .vr-lanes section,
+  .md-typeset .vr-lanes ol {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: subgrid;
+  }
+
+  .vr-lanes section {
+    grid-row: 1 / -1;
+  }
+
+  .md-typeset .vr-lanes ol {
+    grid-row: 2 / -1;
+  }
+
+  .md-typeset .vr-lanes .vr-lane-name {
+    margin: 0;
+  }
+
+  .vr-lanes section + section {
+    margin-top: 0;
+  }
+
+  .vr-lanes li + li::before {
+    top: calc(var(--gap) / -2);
+    left: 50%;
+    border: 5px solid transparent;
+    border-top: 7px solid var(--muted);
+    border-bottom: 0;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Boxes, and the links between them, for the figures written in HTML.
+   vr-flow stacks them; vr-row sets them side by side on a wide screen.
+   vr-zone is a frame with a name, vr-cols a set of equals, and vr-steps a
+   numbered sequence, in rows of four or, with vr-three, of three. */
+.vr-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.vr-flow > .vr-zone + .vr-zone {
+  margin-top: 0.8rem;
+}
+
+.vr-zone {
+  padding: 0.6rem 0.8rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-base);
+  background-color: var(--side);
+}
+
+.md-typeset .vr-zone-name {
+  margin: 0 0 0.6rem;
+  color: var(--sub);
+  font-size: 0.65rem;
+}
+
+.vr-box,
+[dir] .md-typeset .vr-steps li {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-base);
+  background-color: var(--surface);
+  color: var(--sub);
+  font-size: 0.65rem;
+  line-height: 1.45;
+}
+
+.vr-box {
+  text-align: center;
+}
+
+.md-typeset :is(.vr-box, .vr-steps li) strong {
+  display: block;
+  color: var(--ink);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.md-typeset :is(.vr-box, .vr-steps li) code {
+  padding: 0;
+  background-color: transparent;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+[dir] .md-typeset :is(.vr-box, .vr-steps li).vr-main,
+.md-typeset :is(.vr-box, .vr-steps li).vr-main strong {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.md-typeset .vr-box.vr-error {
+  border-color: var(--danger);
+  background-color: var(--danger-bg);
+  color: var(--ink);
+}
+
+.md-typeset .vr-box.vr-error strong {
+  color: var(--danger);
+}
+
+.vr-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.2rem;
+  padding: 0.2rem 0 0.4rem calc(50% + 0.6rem);
+  color: var(--sub);
+  font-size: 0.65rem;
+  line-height: 1.3;
+}
+
+.vr-link::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  left: calc(50% - 0.75px);
+  border-left: 1.5px solid var(--muted);
+}
+
+.vr-link::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: calc(50% - 5px);
+  border: 5px solid transparent;
+  border-top: 7px solid var(--muted);
+  border-bottom: 0;
+}
+
+.vr-cols {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 0.6rem;
+}
+
+[dir] .md-typeset ol.vr-steps {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[dir] .md-typeset .vr-steps li + li::before {
+  content: "";
+  position: absolute;
+  top: calc(-0.5rem - 4px);
+  left: calc(50% - 5px);
+  border: 5px solid transparent;
+  border-top: 7px solid var(--muted);
+  border-bottom: 0;
+}
+
+.vr-count {
+  counter-reset: step;
+}
+
+.md-typeset .vr-count li strong::before {
+  content: counter(step) ". ";
+  counter-increment: step;
+}
+
+@media (min-width: 45em) {
+  .vr-row {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .vr-row > .vr-box {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .vr-row > .vr-zone {
+    flex: 3 1 0;
+  }
+
+  /* The label sits on the line, which keeps to the middle of the boxes. */
+  .vr-row > .vr-link {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-rows: 1fr 1fr;
+    min-width: 4.5rem;
+    min-height: 0;
+    padding: 0 0.7rem;
+    text-align: center;
+  }
+
+  .vr-row > .vr-link > span {
+    align-self: end;
+    padding-bottom: 0.25rem;
+  }
+
+  .vr-row > .vr-link::before {
+    top: calc(50% - 0.75px);
+    right: 6px;
+    bottom: auto;
+    left: 0;
+    border-top: 1.5px solid var(--muted);
+    border-left: 0;
+  }
+
+  .vr-row > .vr-link::after {
+    top: calc(50% - 5px);
+    right: 1px;
+    bottom: auto;
+    left: auto;
+    border: 5px solid transparent;
+    border-left: 7px solid var(--muted);
+    border-right: 0;
+  }
+
+  [dir] .md-typeset ol.vr-steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  [dir] .md-typeset ol.vr-steps.vr-three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  [dir] .md-typeset .vr-steps li + li::before {
+    top: calc(50% - 5px);
+    left: calc(-0.5rem - 4px);
+    border: 5px solid transparent;
+    border-left: 7px solid var(--muted);
+    border-right: 0;
+  }
+
+  /* A row starts here: the numbers carry the order across the break. */
+  [dir] .md-typeset .vr-steps li:nth-child(5)::before {
+    display: none;
+  }
+}

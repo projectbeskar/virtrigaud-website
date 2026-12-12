@@ -1,0 +1,18 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+<p class="crumbs"><a href="{{ 'docs/index.md' | to }}">Docs</a>{% for item in page.ancestors | reverse %} / {{ item.title }}{% endfor %}</p>
+{% set top = page.toc | first %}
+{% if top and top.children | length > 1 %}
+<details class="toc-inline">
+  <summary>On this page</summary>
+  <ul>{% for item in top.children %}<li><a href="{{ item.url }}">{{ item.title }}</a></li>{% endfor %}</ul>
+</details>
+{% endif %}
+{{ page.content }}
+<p class="page-meta">
+  {% if page.meta.generated %}<span>Generated from the {{ release.version }} source</span>
+  {% else %}<a href="{{ page.edit_url }}">Edit this page on GitHub</a>{% endif %}
+  <span>Applies to {{ release.version }}</span>
+</p>

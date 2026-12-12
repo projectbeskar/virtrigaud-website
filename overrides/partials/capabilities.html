@@ -1,0 +1,23 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+{% set rows = rows | d([
+  ("Create, delete and power", "yes", "yes", "yes"),
+  ("CPU and memory changes", "limits", "limits", "limits"),
+  ("Disks beyond the root disk", "limits:At create only", "no", "no"),
+  ("More than one network", "no", "yes", "yes"),
+  ("Snapshots", "yes", "yes", "yes"),
+  ("Snapshots with memory", "yes", "limits:Not with UEFI", "yes"),
+  ("Full clones", "yes", "limits:Source must be off", "yes"),
+  ("Linked clones", "yes", "no", "no"),
+  ("Migration over S3, as source and target", "yes", "yes", "yes"),
+]) %}
+<div class="vr-table-wrap" tabindex="0" role="region" aria-label="What each provider can do"><table class="vr-table">
+  <thead><tr><th scope="col">What you can do</th><th scope="col">vSphere</th><th scope="col">libvirt / KVM</th><th scope="col">Proxmox VE</th></tr></thead>
+  <tbody>
+    {% for row in rows %}
+    <tr><td>{{ row[0] }}</td>{% for cell in row[1:] %}{% set kind, _, words = cell.partition(":") %}<td>{{ state(kind, words) }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </tbody>
+</table></div>

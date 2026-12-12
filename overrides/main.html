@@ -1,0 +1,39 @@
+{#-
+  Copyright (c) 2026 VirtRigaud Creators
+  SPDX-License-Identifier: Apache-2.0
+-#}
+{% extends "base.html" %}
+
+{% block htmltitle %}
+  {% set meta = page.meta if page and page.meta else {} %}
+  {% if page and page.is_homepage %}
+    <title>VirtRigaud: one Kubernetes API for the VMs you already run</title>
+  {% elif meta.template %}
+    <title>{{ meta.title or page.title }} · VirtRigaud</title>
+  {% else %}
+    <title>{{ meta.title or page.title | striptags }} · VirtRigaud docs</title>
+  {% endif %}
+{% endblock %}
+
+{% block extrahead %}
+  {% set meta = page.meta if page and page.meta else {} %}
+  {% set title = meta.title or (page.title if page) or "VirtRigaud" %}
+  <meta property="og:site_name" content="VirtRigaud">
+  <meta property="og:title" content="{{ title | striptags | e }}">
+  <meta property="og:description" content="{{ (meta.description or config.site_description) | e }}">
+  <meta property="og:type" content="website">
+  {% if page and page.canonical_url %}<meta property="og:url" content="{{ page.canonical_url }}">{% endif %}
+  <meta property="og:image" content="{{ config.site_url }}assets/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="{{ 'design/logos/virtrigaud-icon-small-light.svg' | url }}">
+  <script src="{{ 'design/theme.js' | url }}"></script>
+{% endblock %}
+
+{% block site_nav %}
+  <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+    <div class="md-sidebar__scrollwrap"><div class="md-sidebar__inner">{% include "partials/nav.html" %}</div></div>
+  </div>
+  <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+    <div class="md-sidebar__scrollwrap"><div class="md-sidebar__inner">{% include "partials/toc.html" %}</div></div>
+  </div>
+{% endblock %}
