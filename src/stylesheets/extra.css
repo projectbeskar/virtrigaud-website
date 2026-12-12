@@ -1,4 +1,499 @@
-/* VirtRigaud Documentation - Custom Styles */
+/* VirtRigaud documentation styles */
+
+/* ============================================
+   VirtRigaud design system tokens, Forêt palette
+   Copied from dist/tokens.css in github.com/VirtRigaud/design.
+   Do not change a value here: change it there and copy it again.
+   ============================================ */
+
+:root {
+  --brand: #1E6847;
+  --brand-bright: #4DB585;
+  --brand-deep: #13211A;
+  --stone: #A9BAAF;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-40: 40px;
+  --space-64: 64px;
+  --space-104: 104px;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --font-sans: Inter, "Helvetica Neue", "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+:root,
+[data-md-color-scheme="default"] {
+  --bg: #F0F4F0;
+  --side: #E6ECE6;
+  --surface: #FFFFFF;
+  --inner: #F7F9F7;
+  --line: #D1DAD2;
+  --line-strong: #758379;
+  --ink: #13211A;
+  --sub: #3A4A41;
+  --muted: #55645B;
+  --accent: #1E6847;
+  --accent-hover: #17543A;
+  --on-accent: #FFFFFF;
+  --accent-soft: #DCEBE2;
+  --link: #1A5C3F;
+  --signal: #E0A526;
+  --on-signal: #13211A;
+  --code: #13211A;
+  --code-bar: #1D3027;
+  --code-ink: #EDF3EE;
+  --code-muted: #A3B4AA;
+  --code-key: #F0BC4A;
+  --ok: #1B7047;
+  --ok-soft: #DCEFE4;
+  --warn: #855600;
+  --warn-soft: #FAEBCB;
+  --error: #B3261E;
+  --error-soft: #FADFDC;
+  --info: #285C8C;
+  --info-soft: #DCE9F4;
+  color-scheme: light;
+}
+
+/* Dark applies to screens only, so that a page always prints on white. */
+@media screen {
+  [data-md-color-scheme="slate"] {
+    --bg: #0F1613;
+    --side: #131C18;
+    --surface: #18231E;
+    --inner: #121A16;
+    --line: #2A3932;
+    --line-strong: #70857A;
+    --ink: #EDF3EE;
+    --sub: #C3CFC7;
+    --muted: #9AAAA1;
+    --accent: #4DB585;
+    --accent-hover: #6AC89C;
+    --on-accent: #0C1A13;
+    --accent-soft: #1B382B;
+    --link: #6CCB9F;
+    --signal: #F0BC4A;
+    --on-signal: #13211A;
+    --code: #0A100D;
+    --code-bar: #18231E;
+    --code-ink: #EDF3EE;
+    --code-muted: #9AAAA1;
+    --code-key: #F0BC4A;
+    --ok: #62C897;
+    --ok-soft: #17362A;
+    --warn: #F0BC4A;
+    --warn-soft: #3A2E12;
+    --error: #FF9389;
+    --error-soft: #45211E;
+    --info: #8FBFE9;
+    --info-soft: #1B3146;
+    color-scheme: dark;
+  }
+}
+
+/* ============================================
+   Material for MkDocs variables
+   Set on the element that carries the scheme too, because a var()
+   reference resolves where it is declared.
+   ============================================ */
+
+:root,
+[data-md-color-scheme] {
+  --md-text-font: var(--font-sans);
+  --md-code-font: var(--font-mono);
+
+  /* The header is pine in both schemes, so one reversed logo reads on it. */
+  --md-primary-fg-color: var(--brand);
+  --md-primary-fg-color--light: var(--brand);
+  --md-primary-fg-color--dark: var(--brand-deep);
+  --md-primary-bg-color: #FFFFFF;
+  --md-primary-bg-color--light: #FFFFFF;
+
+  --md-accent-fg-color: var(--accent-hover);
+  --md-accent-fg-color--transparent: var(--accent-soft);
+  --md-accent-bg-color: var(--on-accent);
+  --md-accent-bg-color--light: var(--on-accent);
+
+  --md-default-fg-color: var(--ink);
+  --md-default-fg-color--light: var(--muted);
+  --md-default-fg-color--lighter: var(--muted);
+  --md-default-fg-color--lightest: var(--line);
+  --md-default-bg-color: var(--bg);
+  --md-default-bg-color--light: var(--bg);
+  --md-default-bg-color--lighter: var(--side);
+  --md-default-bg-color--lightest: var(--side);
+
+  --md-code-fg-color: var(--ink);
+  --md-code-bg-color: var(--side);
+  --md-code-bg-color--light: var(--side);
+  --md-code-bg-color--lighter: var(--side);
+
+  --md-typeset-color: var(--ink);
+  --md-typeset-a-color: var(--link);
+  --md-typeset-mark-color: var(--accent-soft);
+  --md-typeset-ins-color: var(--ok-soft);
+  --md-typeset-del-color: var(--error-soft);
+  --md-typeset-kbd-color: var(--surface);
+  --md-typeset-kbd-accent-color: var(--surface);
+  --md-typeset-kbd-border-color: var(--line-strong);
+  --md-typeset-table-color: var(--line);
+  --md-typeset-table-color--light: var(--inner);
+
+  --md-admonition-fg-color: var(--ink);
+  --md-admonition-bg-color: var(--info-soft);
+  --md-warning-fg-color: var(--ink);
+  --md-warning-bg-color: var(--warn-soft);
+
+  --md-footer-fg-color: var(--ink);
+  --md-footer-fg-color--light: var(--sub);
+  --md-footer-fg-color--lighter: var(--muted);
+  --md-footer-bg-color: var(--side);
+  --md-footer-bg-color--dark: var(--side);
+
+  /* Borders and a change of ground separate surfaces, never shadows. */
+  --md-shadow-z1: none;
+  --md-shadow-z2: none;
+  --md-shadow-z3: none;
+}
+
+/* ============================================
+   Type
+   Nothing is set below 13px (0.65rem).
+   ============================================ */
+
+.md-typeset h1 {
+  color: var(--ink);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin-bottom: 0.7em;
+}
+
+@media screen and (min-width: 60em) {
+  .md-typeset h1 {
+    font-size: 2.2rem;
+  }
+}
+
+.md-typeset h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+}
+
+.md-typeset h3 {
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+
+.md-typeset h5,
+.md-typeset h6 {
+  color: var(--sub);
+  font-size: 0.7rem;
+}
+
+.md-copyright,
+.md-footer__direction,
+.md-search-result__meta,
+.md-search-result__more > summary > div,
+.md-search-result__terms,
+.md-search-result .md-typeset,
+.md-search-result .md-typeset h2,
+.md-source__facts,
+.md-tooltip2__inner,
+.md-typeset .footnote,
+.md-typeset .footnote-ref {
+  font-size: 0.65rem;
+}
+
+.md-footer__direction,
+.md-source__facts,
+.md-tabs__link {
+  opacity: 1;
+}
+
+/* ============================================
+   Header and navigation
+   ============================================ */
+
+.md-header,
+.md-header--shadow,
+.md-search__form,
+[data-md-toggle="search"]:checked ~ .md-header .md-search__form {
+  box-shadow: none;
+}
+
+/* The detailed mark needs 32px, and a quarter of that clear on each side. */
+.md-header__button.md-logo {
+  margin: 0;
+  padding: 0.4rem;
+}
+
+.md-header__button.md-logo img {
+  height: 1.6rem;
+}
+
+/* `signal` marks the current tab on the pine ground; the weight says it too. */
+.md-tabs__item--active .md-tabs__link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3rem;
+}
+
+.md-nav__item .md-nav__link--active,
+.md-nav__item .md-nav__link--active code {
+  font-weight: 600;
+}
+
+/* Section titles in the phone drawer. */
+.md-nav--primary .md-nav__title:not([for="__drawer"]) {
+  background-color: var(--side);
+}
+
+.md-nav--secondary .md-nav__title,
+.md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link {
+  box-shadow: none;
+}
+
+@media screen and (min-width: 60em) {
+  .md-search__form,
+  .md-search__form:hover {
+    border-radius: var(--radius-md);
+    background-color: var(--brand-deep);
+  }
+
+  [data-md-toggle="search"]:checked ~ .md-header .md-search__form {
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  .md-search__output {
+    border: 1px solid var(--line);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+}
+
+.md-top {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-size: 0.65rem;
+}
+
+.md-footer {
+  border-top: 1px solid var(--line);
+}
+
+.md-search-result__meta {
+  background-color: var(--side);
+}
+
+/* ============================================
+   Links
+   `link` is close to `ink` in the light scheme, so colour alone does not
+   mark a link inside a sentence.
+   ============================================ */
+
+.md-content .md-typeset a:not([class]) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+/* ============================================
+   Focus
+   ============================================ */
+
+:focus-visible,
+.focus-visible {
+  outline: 2px solid var(--link) !important;
+  outline-offset: 2px;
+}
+
+/* `link` does not read on pine. */
+.md-header :focus-visible,
+.md-tabs :focus-visible,
+.md-nav__title[for="__drawer"] :focus-visible,
+.md-nav__source :focus-visible {
+  outline-color: #FFFFFF !important;
+}
+
+/* ============================================
+   Code
+   Blocks use the dark `code` ground in both schemes, with two highlights:
+   gold for keys and keywords, grey for comments and output.
+   ============================================ */
+
+.md-typeset code {
+  border-radius: var(--radius-sm);
+  font-size: max(0.85em, 0.65rem);
+}
+
+.md-typeset a code {
+  color: inherit;
+}
+
+/* `side` is too close to `bg` in the dark scheme to show as a ground. */
+@media screen {
+  [data-md-color-scheme="slate"] {
+    --md-code-bg-color: var(--surface);
+  }
+}
+
+.md-typeset pre:not(.mermaid) {
+  --md-default-fg-color: var(--code-ink);
+  --md-default-fg-color--light: var(--code-muted);
+  --md-default-fg-color--lighter: var(--code-muted);
+  --md-default-fg-color--lightest: var(--code-muted);
+  --md-accent-fg-color: var(--code-key);
+  --md-accent-fg-color--transparent: var(--code-bar);
+  --md-code-fg-color: var(--code-ink);
+  --md-code-bg-color: var(--code);
+  --md-code-bg-color--light: var(--code);
+  --md-code-bg-color--lighter: var(--code);
+  --md-code-hl-color: var(--code-key);
+  --md-code-hl-color--light: var(--code-bar);
+  --md-code-hl-comment-color: var(--code-muted);
+  --md-code-hl-constant-color: var(--code-ink);
+  --md-code-hl-function-color: var(--code-ink);
+  --md-code-hl-generic-color: var(--code-muted);
+  --md-code-hl-keyword-color: var(--code-key);
+  --md-code-hl-name-color: var(--code-ink);
+  --md-code-hl-number-color: var(--code-ink);
+  --md-code-hl-operator-color: var(--code-ink);
+  --md-code-hl-punctuation-color: var(--code-ink);
+  --md-code-hl-special-color: var(--code-ink);
+  --md-code-hl-string-color: var(--code-ink);
+  --md-code-hl-variable-color: var(--code-ink);
+  --md-typeset-del-color: transparent;
+  --md-typeset-ins-color: transparent;
+  color: var(--code-ink);
+}
+
+.md-typeset pre > code {
+  border-radius: var(--radius-lg);
+  font-variant-ligatures: none;
+}
+
+/* The focus ring would be cut off outside a scrolling block. */
+.md-typeset pre > code:focus-visible {
+  outline-color: var(--code-key) !important;
+  outline-offset: -2px;
+}
+
+/* JetBrains Mono is subset to Latin and has no box-drawing glyphs. Plain-text
+   blocks hold the diagrams, so one system font draws all of it and the lines
+   stay aligned. */
+.md-typeset .language-text code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+/* Browsers drop backgrounds in print, and light text would vanish with them. */
+@media print {
+  :root,
+  [data-md-color-scheme] {
+    --code: #FFFFFF;
+    --code-bar: #FFFFFF;
+    --code-ink: var(--ink);
+    --code-muted: var(--muted);
+    --code-key: var(--ink);
+  }
+
+  .md-typeset pre > code {
+    border: 1px solid var(--line);
+  }
+}
+
+/* ============================================
+   Admonitions
+   Four states only. The icon stays beside the title, because a custom title
+   replaces the word that names the state.
+   ============================================ */
+
+.md-typeset .admonition,
+.md-typeset details {
+  --state: var(--info);
+  --state-soft: var(--info-soft);
+  --md-code-bg-color: var(--surface);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--state-soft);
+  font-size: 0.7rem;
+}
+
+.md-typeset :is(.tip, .hint, .success, .check, .done) {
+  --state: var(--ok);
+  --state-soft: var(--ok-soft);
+}
+
+.md-typeset :is(.warning, .caution, .attention, .important) {
+  --state: var(--warn);
+  --state-soft: var(--warn-soft);
+}
+
+.md-typeset :is(.danger, .error, .failure, .fail, .missing, .bug) {
+  --state: var(--error);
+  --state-soft: var(--error-soft);
+}
+
+.md-typeset :is(.admonition, details):focus-within {
+  box-shadow: none;
+}
+
+.md-typeset :is(.admonition, details) > :is(.admonition-title, summary) {
+  background-color: transparent;
+  color: var(--state);
+}
+
+.md-typeset :is(.admonition, details) > :is(.admonition-title, summary)::before {
+  background-color: var(--state);
+}
+
+.md-typeset :is(.admonition, details) > summary::after {
+  color: var(--state);
+}
+
+/* ============================================
+   Tables
+   ============================================ */
+
+.md-typeset table:not([class]) {
+  --md-code-bg-color: var(--side);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  font-size: 0.7rem;
+}
+
+/* In rem, so that the smaller header text still lines up with the cells. */
+.md-typeset table:not([class]) :is(th, td) {
+  padding-inline: 0.875rem;
+}
+
+.md-typeset table:not([class]) th {
+  background-color: var(--inner);
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.md-typeset table:not([class]) td {
+  border-top: 1px solid var(--line);
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  box-shadow: none;
+}
 
 /* ============================================
    Mermaid Diagram Zoom and Pan
@@ -13,49 +508,4 @@ pre.mermaid {
 pre.mermaid svg {
     max-width: none !important;
     overflow: visible !important;
-}
-
-/* ============================================
-   Mountain Theme — Rigaud, Quebec
-   Primary: maple/oak leaf forest green
-   Accent:  mountain granite grey
-   ============================================ */
-
-:root {
-  --md-primary-fg-color:              #4a7c59;  /* forest green */
-  --md-primary-fg-color--light:       #6a9c79;
-  --md-primary-fg-color--dark:        #2d5c3a;
-  --md-primary-bg-color:              #ffffff;
-  --md-primary-bg-color--light:       #ffffffb3;
-  --md-accent-fg-color:               #78909c;  /* granite grey-blue */
-  --md-accent-fg-color--transparent:  #78909c1a;
-  --md-accent-bg-color:               #ffffff;
-  --md-accent-bg-color--light:        #ffffffb3;
-}
-
-[data-md-color-scheme="slate"] {
-  --md-primary-fg-color:              #4a7c59;
-  --md-primary-fg-color--light:       #6a9c79;
-  --md-primary-fg-color--dark:        #2d5c3a;
-  --md-accent-fg-color:               #90a4ae;  /* lighter granite for dark bg */
-  --md-accent-fg-color--transparent:  #90a4ae1a;
-}
-
-/* ============================================
-   Additional customizations
-   ============================================ */
-
-/* Improve code block readability */
-.highlight {
-    border-radius: 0.2rem;
-}
-
-/* Enhance table styling */
-table {
-    border-collapse: collapse;
-    width: 100%;
-}
-
-table th {
-    font-weight: 600;
 }

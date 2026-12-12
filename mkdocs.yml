@@ -13,6 +13,11 @@ edit_uri: https://github.com/projectbeskar/virtrigaud-website/edit/main/src/
 
 theme:
   name: material
+  # VirtRigaud design system: https://github.com/VirtRigaud/design
+  logo: assets/logos/virtrigaud-icon-reversed.svg
+  favicon: assets/logos/virtrigaud-icon-small-light.svg
+  # No request to Google Fonts: stylesheets/fonts.css serves Inter and JetBrains Mono.
+  font: false
   palette:
     # Light mode
     - media: "(prefers-color-scheme: light)"
@@ -190,6 +195,7 @@ nav:
 
 # Extra configuration
 extra_css:
+  - stylesheets/fonts.css
   - stylesheets/extra.css
 
 # Copyright

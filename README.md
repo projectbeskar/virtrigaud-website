@@ -105,6 +105,17 @@ poetry run mkdocs serve
 poetry run mkdocs build --strict
 ```
 
+## Look and Feel
+
+Colours, logos and fonts come from the [VirtRigaud design system](https://github.com/VirtRigaud/design). Read its brand book before you change them. To update the site, copy these files from its `dist/` folder:
+
+- `tokens.css` values into the token blocks at the top of `src/stylesheets/extra.css`
+- `fonts.css` to `src/stylesheets/fonts.css`, with the paths changed to `../assets/fonts/`
+- `fonts/`, including the two `OFL-*.txt` licence files, to `src/assets/fonts/`
+- `logos/virtrigaud-icon-reversed.svg` (header) and `logos/virtrigaud-icon-small-light.svg` (favicon) to `src/assets/logos/`
+
+The site makes no request to Google Fonts (`font: false` in `mkdocs.yml`).
+
 ## Repository Structure
 
 ```
