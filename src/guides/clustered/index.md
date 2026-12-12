@@ -33,19 +33,75 @@ setup. The other clustered pages:
 
 ## How it fits together
 
-```mermaid
-flowchart LR
-  subgraph K8s["Kubernetes cluster"]
-    M["Manager<br/>(VirtualMachine, Host, HostPool controllers,<br/>placement scheduler)"]
-    P["Provider pod<br/>(provider-libvirt, topology: cluster)"]
-    S[("Secret PROVIDER-hosts<br/>host list + SSH credentials")]
-  end
-  M -- "renders" --> S
-  S -- "mounted read-only" --> P
-  M -- "gRPC, host named on every call" --> P
-  P -- "SSH + virsh" --> A["host-a"]
-  P -- "SSH + virsh" --> B["host-b"]
-```
+<figure class="vr-figure">
+  <svg class="vr-wide" viewBox="0 0 688 284" role="img" aria-label="Inside the Kubernetes cluster, the manager renders the host list and SSH credentials into a Secret, which is mounted read-only in the provider pod. The manager also calls the provider pod over gRPC and names the host on every call. The provider pod runs virsh over SSH on host-a and host-b.">
+    <defs><marker id="vr-arrow-wide" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="vr-tip" d="M0 0 8 4 0 8Z"/></marker></defs>
+    <rect class="vr-zone" x="1" y="1" width="498" height="282" rx="10"/>
+    <text class="vr-sub vr-start" x="16" y="27">Kubernetes cluster</text>
+    <rect class="vr-box vr-main" x="16" y="44" width="168" height="120" rx="6"/>
+    <text class="vr-name vr-main" x="100" y="82">Manager</text>
+    <text class="vr-main" x="100" y="102">VirtualMachine, Host,</text>
+    <text class="vr-main" x="100" y="120">HostPool controllers,</text>
+    <text class="vr-main" x="100" y="138">placement scheduler</text>
+    <rect class="vr-box" x="330" y="44" width="156" height="120" rx="6"/>
+    <text class="vr-name" x="408" y="91">Provider pod</text>
+    <text class="vr-mono" x="408" y="111">provider-libvirt</text>
+    <text class="vr-mono" x="408" y="129">topology: cluster</text>
+    <rect class="vr-box" x="184" y="200" width="142" height="68" rx="6"/>
+    <text class="vr-name" x="255" y="221">Secret</text>
+    <text class="vr-sub" x="255" y="241">host list and</text>
+    <text class="vr-sub" x="255" y="259">SSH credentials</text>
+    <path class="vr-line" d="M184 104H328" marker-end="url(#vr-arrow-wide)"/>
+    <text class="vr-sub" x="256" y="95">gRPC call</text>
+    <text class="vr-sub" x="256" y="122">names the host</text>
+    <path class="vr-line" d="M100 164V234H182" marker-end="url(#vr-arrow-wide)"/>
+    <text class="vr-sub" x="141" y="225">renders</text>
+    <path class="vr-line" d="M326 234H410V166" marker-end="url(#vr-arrow-wide)"/>
+    <text class="vr-sub" x="368" y="225">mounted</text>
+    <text class="vr-sub" x="368" y="252">read-only</text>
+    <path class="vr-line" d="M486 104H540M540 68V140"/>
+    <path class="vr-line" d="M540 68H586" marker-end="url(#vr-arrow-wide)"/>
+    <path class="vr-line" d="M540 140H586" marker-end="url(#vr-arrow-wide)"/>
+    <text class="vr-sub vr-start" x="550" y="108">SSH + virsh</text>
+    <rect class="vr-box vr-mono" x="588" y="44" width="99" height="48" rx="6"/>
+    <text class="vr-name vr-mono" x="637.5" y="73">host-a</text>
+    <rect class="vr-box vr-mono" x="588" y="116" width="99" height="48" rx="6"/>
+    <text class="vr-name vr-mono" x="637.5" y="145">host-b</text>
+  </svg>
+  <svg class="vr-narrow" viewBox="0 0 340 465" role="img" aria-label="Inside the Kubernetes cluster, the manager renders the host list and SSH credentials into a Secret, which is mounted read-only in the provider pod. The manager also calls the provider pod over gRPC and names the host on every call. The provider pod runs virsh over SSH on host-a and host-b.">
+    <defs><marker id="vr-arrow-narrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="vr-tip" d="M0 0 8 4 0 8Z"/></marker></defs>
+    <rect class="vr-zone" x="1" y="1" width="338" height="367" rx="10"/>
+    <text class="vr-sub vr-start" x="16" y="27">Kubernetes cluster</text>
+    <rect class="vr-box vr-main" x="16" y="42" width="308" height="82" rx="6"/>
+    <text class="vr-name vr-main" x="170" y="70">Manager</text>
+    <text class="vr-main" x="170" y="90">VirtualMachine, Host and HostPool</text>
+    <text class="vr-main" x="170" y="108">controllers, placement scheduler</text>
+    <rect class="vr-box" x="174" y="162" width="150" height="72" rx="6"/>
+    <text class="vr-name" x="249" y="185">Secret</text>
+    <text class="vr-sub" x="249" y="205">host list and</text>
+    <text class="vr-sub" x="249" y="223">SSH credentials</text>
+    <rect class="vr-box" x="16" y="272" width="308" height="82" rx="6"/>
+    <text class="vr-name" x="170" y="300">Provider pod</text>
+    <text class="vr-mono" x="170" y="320">provider-libvirt</text>
+    <text class="vr-mono" x="170" y="338">topology: cluster</text>
+    <path class="vr-line" d="M40 124V270" marker-end="url(#vr-arrow-narrow)"/>
+    <text class="vr-sub vr-start" x="52" y="194">gRPC call</text>
+    <text class="vr-sub vr-start" x="52" y="212">names the host</text>
+    <path class="vr-line" d="M249 124V160" marker-end="url(#vr-arrow-narrow)"/>
+    <text class="vr-sub vr-start" x="261" y="148">renders</text>
+    <path class="vr-line" d="M249 234V270" marker-end="url(#vr-arrow-narrow)"/>
+    <text class="vr-sub vr-end" x="240" y="258">mounted read-only</text>
+    <path class="vr-line" d="M170 354V396M88 396H252"/>
+    <path class="vr-line" d="M88 396V418" marker-end="url(#vr-arrow-narrow)"/>
+    <path class="vr-line" d="M252 396V418" marker-end="url(#vr-arrow-narrow)"/>
+    <text class="vr-sub vr-start" x="180" y="388">SSH + virsh</text>
+    <rect class="vr-box vr-mono" x="16" y="420" width="144" height="44" rx="6"/>
+    <text class="vr-name vr-mono" x="88" y="447">host-a</text>
+    <rect class="vr-box vr-mono" x="180" y="420" width="144" height="44" rx="6"/>
+    <text class="vr-name vr-mono" x="252" y="447">host-b</text>
+  </svg>
+  <figcaption>The manager picks the host. The provider pod runs the work on it.</figcaption>
+</figure>
 
 The manager decides; the provider executes. The provider keeps no placement
 state of its own: it learns which hosts exist from a Secret the manager

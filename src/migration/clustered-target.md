@@ -64,22 +64,29 @@ With a single-host, vSphere or Proxmox target, the migration imports the disk
 and then creates the target VM. With a clustered target the disk has to land on
 the host where the VM will run, so the order changes:
 
-```mermaid
-sequenceDiagram
-    participant M as VMMigration
-    participant V as Target VirtualMachine
-    participant S as Scheduler
-    participant H as Chosen host
-    M->>V: Validating: create the target first (disk size from the source)
-    V->>S: placed on a host whose default pool has room
-    S-->>V: pendingHost recorded, capacity reserved
-    M->>M: TargetPlaced=True
-    M->>M: power off, snapshot and export the source (unchanged)
-    M->>H: Importing: ImportDisk routed to the target's pending host
-    H-->>M: disk landed in the host's default pool
-    M->>V: Creating: record the landed disk in spec.importedDisk
-    V->>H: create the domain with the disk attached in place
-```
+<figure class="vr-figure">
+  <div class="vr-lanes">
+    <section>
+      <p class="vr-lane-name">Single-host target</p>
+      <ol>
+        <li><strong>Validating</strong> Check the source and the target</li>
+        <li><strong>Exporting</strong> Copy the source disk to staging</li>
+        <li><strong>Importing</strong> Land the disk through the target provider</li>
+        <li class="vr-main"><strong>Creating</strong> Create the target VM with the disk</li>
+      </ol>
+    </section>
+    <section>
+      <p class="vr-lane-name">Clustered target</p>
+      <ol>
+        <li class="vr-main"><strong>Validating</strong> Create the target VM without a disk, and place it on a host</li>
+        <li><strong>Exporting</strong> Copy the source disk to staging</li>
+        <li><strong>Importing</strong> Land the disk in the default pool of that host</li>
+        <li><strong>Creating</strong> Give the disk to the target VM, and create its domain on that host</li>
+      </ol>
+    </section>
+  </div>
+  <figcaption>The highlighted step creates the target <code>VirtualMachine</code>. A clustered target needs it first, because its placement decides where the disk lands.</figcaption>
+</figure>
 
 1. **`Validating`: the target VM is created first**, before the source is
    powered off, snapshotted or exported. The migration reads the source disk's

@@ -13,6 +13,11 @@ edit_uri: https://github.com/projectbeskar/virtrigaud-website/edit/main/src/
 
 theme:
   name: material
+  # VirtRigaud design system: https://github.com/VirtRigaud/design
+  logo: assets/logos/virtrigaud-icon-reversed.svg
+  favicon: assets/logos/virtrigaud-icon-small-light.svg
+  # No request to Google Fonts: stylesheets/fonts.css serves Inter and JetBrains Mono.
+  font: false
   palette:
     # Light mode
     - media: "(prefers-color-scheme: light)"
@@ -81,11 +86,7 @@ markdown_extensions:
   - pymdownx.keys
   - pymdownx.mark
   - pymdownx.smartsymbols
-  - pymdownx.superfences:
-      custom_fences:
-        - name: mermaid
-          class: mermaid
-          format: !!python/name:pymdownx.superfences.fence_div_format
+  - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
   - pymdownx.tasklist:
@@ -190,6 +191,7 @@ nav:
 
 # Extra configuration
 extra_css:
+  - stylesheets/fonts.css
   - stylesheets/extra.css
 
 # Copyright
