@@ -16,7 +16,7 @@ The VirtRigaud Helm chart applies its CRDs on `helm install` **and** `helm upgra
     v0.4.1 has **no CRD schema change** (only the `description` texts of the CRDs differ, so `kubectl explain` shows corrected text) and no RBAC or `values.yaml` change beyond comments. The roll order is the same (CRDs, manager, providers), and `helm upgrade --version 0.4.1` re-tags the images. See [What changes on upgrade from v0.4.0 to v0.4.1](#what-changes-on-upgrade-from-v040-to-v041), and the [Upgrade Guide](../operations/upgrade.md#upgrading-from-v040-to-v041) for the actions it needs before you roll the Proxmox and libvirt providers.
 
 !!! warning "Upgrading from v0.3.11"
-    v0.4.0 has a required order (CRDs, then cross-namespace grants, then the manager, then the providers) and several breaking changes. Read the [Upgrade Guide](../operations/upgrade.md) and the [release notes](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/docs/upgrading.md) before running `helm upgrade`.
+    v0.4.0 has a required order (CRDs, then cross-namespace grants, then the manager, then the providers) and several breaking changes. Read the [Upgrade Guide](../operations/upgrade.md) and the [release notes](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/docs/upgrading.md) before running `helm upgrade`.
 
 ## What changes on upgrade from v0.4.1 to v0.4.2
 
@@ -27,7 +27,7 @@ The VirtRigaud Helm chart applies its CRDs on `helm install` **and** `helm upgra
 
 ```bash
 helm get values virtrigaud -n virtrigaud-system   # look for pinned image tags first
-helm upgrade virtrigaud virtrigaud/virtrigaud --version 0.4.2 \
+helm upgrade virtrigaud virtrigaud/virtrigaud --version 0.4.3 \
   -n virtrigaud-system --reset-then-reuse-values
 ```
 
@@ -63,7 +63,7 @@ No field is removed. The admission rules (`spec.providerRef` and `spec.type` imm
     ```bash
     kubectl apply --server-side --force-conflicts -f config/crd/bases   # from the v0.4.2 release checkout
     # set spec.consumerNamespaceSelector on the shared objects, then:
-    helm upgrade virtrigaud virtrigaud/virtrigaud --version 0.4.2 -n virtrigaud-system --reset-then-reuse-values
+    helm upgrade virtrigaud virtrigaud/virtrigaud --version 0.4.3 -n virtrigaud-system --reset-then-reuse-values
     ```
 
     The manager's readiness probe fails while the `VirtualMachine`, `Provider`, `VMClass` or `VMImage`
@@ -104,7 +104,7 @@ VirtRigaud builds and publishes its own `kubectl` image as part of the release p
 
 The image is automatically built and tagged to match each VirtRigaud release version, ensuring version consistency across all components.
 
-**Image Location**: `ghcr.io/projectbeskar/virtrigaud/kubectl:<version>`
+**Image Location**: `ghcr.io/virtrigaud/virtrigaud/kubectl:<version>`
 
 ### How It Works
 
@@ -172,8 +172,8 @@ crdUpgrade:
   enabled: true  # Enable/disable automatic upgrades
   
   image:
-    repository: ghcr.io/projectbeskar/virtrigaud/kubectl  # VirtRigaud kubectl image
-    tag: "v0.4.2"  # Set by the release to match the VirtRigaud version
+    repository: ghcr.io/virtrigaud/virtrigaud/kubectl  # VirtRigaud kubectl image
+    tag: "v0.4.3"  # Set by the release to match the VirtRigaud version
   
   backoffLimit: 3
   ttlSecondsAfterFinished: 300
@@ -238,7 +238,7 @@ metadata:
 spec:
   source:
     chart: virtrigaud
-    targetRevision: 0.4.2
+    targetRevision: 0.4.3
     helm:
       values: |
         crdUpgrade:
@@ -262,7 +262,7 @@ spec:
   chart:
     spec:
       chart: virtrigaud
-      version: 0.4.2
+      version: 0.4.3
   values:
     crdUpgrade:
       enabled: true  # Automatic upgrades work!
@@ -299,10 +299,10 @@ kubectl describe job -n virtrigaud-system -l app.kubernetes.io/component=crd-upg
     **Workaround**: Install from the published Helm chart rather than rebuilding from source:
 
     ```bash
-    helm repo add virtrigaud https://projectbeskar.github.io/virtrigaud
+    helm repo add virtrigaud https://virtrigaud.github.io/virtrigaud
     helm repo update
     helm install virtrigaud virtrigaud/virtrigaud \
-      --version 0.4.2 \
+      --version 0.4.3 \
       --namespace virtrigaud-system \
       --create-namespace
     ```
@@ -318,7 +318,7 @@ kubectl describe job -n virtrigaud-system -l app.kubernetes.io/component=crd-upg
     helm install virtrigaud ./charts/virtrigaud -n virtrigaud-system
     ```
 
-    **Status**: Tracked as project issue H2. The published chart at `https://projectbeskar.github.io/virtrigaud` always includes the CRD files and is not affected.
+    **Status**: Tracked as project issue H2. The published chart at `https://virtrigaud.github.io/virtrigaud` always includes the CRD files and is not affected.
 
 ### Common Issues
 
@@ -342,8 +342,8 @@ kubectl describe clusterrole <role-name>
 ```yaml
 crdUpgrade:
   image:
-    repository: ghcr.io/projectbeskar/virtrigaud/kubectl
-    tag: "v0.4.2"  # Use matching VirtRigaud version
+    repository: ghcr.io/virtrigaud/virtrigaud/kubectl
+    tag: "v0.4.3"  # Use matching VirtRigaud version
     pullPolicy: IfNotPresent
 ```
 
@@ -489,7 +489,7 @@ resources:
 
 ### Q: Can I customize the kubectl image?
 
-**A**: Yes, via `crdUpgrade.image.repository` and `crdUpgrade.image.tag`. The default is VirtRigaud's own `ghcr.io/projectbeskar/virtrigaud/kubectl` image, whose tag the release sets to the VirtRigaud version.
+**A**: Yes, via `crdUpgrade.image.repository` and `crdUpgrade.image.tag`. The default is VirtRigaud's own `ghcr.io/virtrigaud/virtrigaud/kubectl` image (`ghcr.io/projectbeskar/virtrigaud/kubectl` up to v0.4.2), whose tag the release sets to the VirtRigaud version.
 
 ## References
 

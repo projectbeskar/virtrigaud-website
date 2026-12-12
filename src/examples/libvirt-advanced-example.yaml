@@ -62,7 +62,7 @@ spec:
   # Remote runtime configuration
   runtime:
     mode: Remote
-    image: ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2
+    image: ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3
     replicas: 2
 
     service:

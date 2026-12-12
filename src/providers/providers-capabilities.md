@@ -53,7 +53,7 @@ A libvirt `Provider` with `spec.topology: cluster` fronts several libvirt hosts 
 | Host-to-host (live or offline) migration | **Not implemented** |
 | Replicas | One, with the `Recreate` strategy: a rollout is a short outage |
 
-Setup, placement and operations: [Clustered libvirt guide](../guides/clustered/index.md). Details: [Libvirt provider](libvirt.md) and [`clustered-provider-inventory.md`](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/docs/clustered-provider-inventory.md).
+Setup, placement and operations: [Clustered libvirt guide](../guides/clustered/index.md). Details: [Libvirt provider](libvirt.md) and [`clustered-provider-inventory.md`](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/docs/clustered-provider-inventory.md).
 
 ## Comprehensive Capability Matrix
 
@@ -147,7 +147,7 @@ Legend: ✅ supported through VirtRigaud CRs; ⚠️ partial (see the note in th
 | Revert (`VirtualMachine.spec.snapshot.revertToRef`, VM powered off) | `RevertToSnapshot_Task`; a memory snapshot powers the VM on, then `spec.powerState` is applied | External snapshots need libvirt 9.9+. Refused for a snapshot that stored the cloud-init CD-ROM: take the snapshot **with the VM powered off** to be able to revert it. Refused while a linked clone depends on the VM's disk | Rollback task, polled by the manager |
 | Delete | Refuses a template or prepared-image artifact (`VM_IS_IMAGE_ARTIFACT`) | Deleting a disk-only snapshot is refused while a memory snapshot of the VM is stored in its overlay: delete the memory snapshot first (`Ready=False/DeleteBlocked`) | Refused when the VM's owner stamp cannot be read |
 
-A revert discards what was written to the disks since the snapshot. Walkthrough, rules and troubleshooting: [VM snapshots and revert](../guides/vm-snapshots.md). The revert was accepted but ignored before v0.4.0. Full rules: [`vm-snapshot-revert.md`](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/docs/vm-snapshot-revert.md) and the [VM CRD reference](../references/crds.md#snapshot-revert).
+A revert discards what was written to the disks since the snapshot. Walkthrough, rules and troubleshooting: [VM snapshots and revert](../guides/vm-snapshots.md). The revert was accepted but ignored before v0.4.0. Full rules: [`vm-snapshot-revert.md`](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/docs/vm-snapshot-revert.md) and the [VM CRD reference](../references/crds.md#snapshot-revert).
 
 ### Image Management
 
@@ -209,7 +209,7 @@ Settings of the `VMClass` that choose the VM's firmware and virtual hardware. Th
 | **Nested virtualization** (`performanceProfile.nestedVirtualization`) | ✅ | ✅ | ❌ | ❌ | libvirt: works since v0.4.1 (`host-passthrough`); nesting must be enabled in the host's KVM module |
 | **TPM** (`securityProfile.tpmEnabled`) | ✅ | ✅ | ❌ | ❌ | libvirt: an emulated TPM 2.0 (`swtpm` on the host) |
 
-libvirt details, host prerequisites and the secure boot trust model: [libvirt firmware](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/docs/libvirt-firmware.md) and the [libvirt provider page](libvirt.md#firmware-secure-boot-and-platform-features). On a clustered libvirt Provider every host that can receive a UEFI or secure boot VM needs the OVMF package: the scheduler does not consider firmware.
+libvirt details, host prerequisites and the secure boot trust model: [libvirt firmware](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/docs/libvirt-firmware.md) and the [libvirt provider page](libvirt.md#firmware-secure-boot-and-platform-features). On a clustered libvirt Provider every host that can receive a UEFI or secure boot VM needs the OVMF package: the scheduler does not consider firmware.
 
 ### Guest Operating System
 
@@ -398,9 +398,9 @@ Reflects each provider's `GetCapabilities.SupportedNetworkTypes` response.
 
 All provider images are available from the GitHub Container Registry:
 
-- **vSphere**: `ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2`
-- **Libvirt**: `ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2`
-- **Proxmox**: `ghcr.io/projectbeskar/virtrigaud/provider-proxmox:v0.4.2`
+- **vSphere**: `ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3`
+- **Libvirt**: `ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3`
+- **Proxmox**: `ghcr.io/virtrigaud/virtrigaud/provider-proxmox:v0.4.3`
 
 The mock provider (`provider-mock`) is a development/conformance-testing image only.
 It is **not** published under release tags and is **not** part of the multi-arch
@@ -477,7 +477,7 @@ Support is best-effort and there is no long-term-support line; see [Versioning](
 
 ## Version History
 
-- **v0.4.2**: **No capability change** and no gRPC contract change. The manager no longer counts a provider's answered VM-level failures (`Internal`, `Unknown` with a message) toward the Provider's circuit breaker ([#472](https://github.com/projectbeskar/virtrigaud/issues/472)); the **vSphere** provider's session keepalive keeps retrying after a failed login; the **Proxmox** provider marks its "exists elsewhere in the cluster" answer `VM_OPERATION_FAILED`. Clustered Providers get durable resize reservations and a re-check of inherited admissions. See the [upgrade notes](../operations/upgrade.md#upgrading-from-v041-to-v042).
+- **v0.4.2**: **No capability change** and no gRPC contract change. The manager no longer counts a provider's answered VM-level failures (`Internal`, `Unknown` with a message) toward the Provider's circuit breaker ([#472](https://github.com/virtrigaud/virtrigaud/issues/472)); the **vSphere** provider's session keepalive keeps retrying after a failed login; the **Proxmox** provider marks its "exists elsewhere in the cluster" answer `VM_OPERATION_FAILED`. Clustered Providers get durable resize reservations and a re-check of inherited admissions. See the [upgrade notes](../operations/upgrade.md#upgrading-from-v041-to-v042).
 - **v0.4.1**: **Proxmox** builds a NoCloud seed over SSH so the whole `spec.userData` reaches the guest (breaking for VMs that carry user-data: SSH credentials in the Provider's Secret), keeps the seed out of the boot order, answers a VMID race "not performed", gives a clone the class's memory, and **no longer advertises linked clones**. **libvirt** secure boot, `firmware: UEFI` (now honoured: a behaviour change), VT-d, nested virtualization and multi-NIC VMs work; a snapshot whose overlay file already exists is refused for good and "not performed" snapshot and revert answers are retried. The manager retries a refused create on a backoff, keeps a provider's answer across a status-write conflict, re-reads `status.reportedCapabilities` after a provider roll and follows the ready replicas in `status.healthy` and `ProviderAvailable`. `vcts run`, `virtrigaud-loadgen` and `vrtg-provider init --type proxmox` work. See the [upgrade notes](../operations/upgrade.md#upgrading-from-v040-to-v041).
 - **v0.4.0**: **Clustered libvirt providers (experimental)** — `topology: cluster` with `Host`/`HostPool`, a placement scheduler and routed per-host calls; libvirt reports `SupportsHonestReconfigure` (a change that only reaches the persistent definition is reported `RestartRequired`); **libvirt linked clones are disabled** (`SupportsLinkedClones=false`, `LinkedCloneUnsupported`); **snapshot revert** (`spec.snapshot.revertToRef`) on all providers; `spec.disks` is reported as not attached on libvirt and Proxmox (`DisksApplied=False`); Proxmox applies bridge, VLAN, NIC model and static IP and places the cloud-init drive on the VM's storage; identity-safe image preparation (`SupportsImageArtifactIdentity`) on vSphere, libvirt and Proxmox; the owner-stamp, staged/landed disk delete, resend-safe backend and import size-limit flags (see [Provider capability flags](#provider-capability-flags-for-clustered-and-security-contracts)).
 - **v0.3.11**: **NFS cross-hypervisor migration staging backend (ADR-0006 Slice 4, #236)** — a second storage-agnostic `VMMigration` backend alongside S3, lab-validated against a real NFS server for libvirt ⇄ libvirt, libvirt ⇄ vSphere and libvirt ⇄ Proxmox VE (vSphere ⇄ Proxmox VE over NFS was not run). The disk is staged on an NFS export and moved with `qemu-img`'s native transport (no PVC, no relay, no S3 credentials): libvirt (host-side) and vSphere (pod-side) use the `nfs://` libnfs driver; **Proxmox kernel-mounts** the export (`pve-qemu-kvm` ships no libnfs). `nfs.uid`/`nfs.gid` are effectively mandatory for cross-provider migrations (AUTH_SYS identity). With the S3 matrix (Slices 1–3) this delivered #236's backend-agnostic design. Proxmox now advertises **s3 and nfs** (not PVC).
@@ -495,4 +495,4 @@ Support is best-effort and there is no long-term-support line; see [Versioning](
 
 ---
 
-*This document reflects VirtRigaud v0.4.2 capabilities. For the latest updates, see the [VirtRigaud documentation](https://projectbeskar.github.io/virtrigaud/).*
+*This document reflects VirtRigaud v0.4.3 capabilities. For the latest updates, see the [VirtRigaud documentation](https://virtrigaud.io/).*

@@ -38,7 +38,7 @@ spec:
     folder: virtrigaud-vms
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
     service:
       port: 9090
       # A Provider with NO tls block fails to reconcile (TLSConfigured=False, Reason=TLSBlockMissing).

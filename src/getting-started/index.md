@@ -37,11 +37,11 @@ All resources use **`infra.virtrigaud.io/v1beta1`**. This is the stable API for 
 ### Using Helm (recommended)
 
 ```bash
-helm repo add virtrigaud https://projectbeskar.github.io/virtrigaud
+helm repo add virtrigaud https://virtrigaud.github.io/virtrigaud
 helm repo update virtrigaud
 
 helm install virtrigaud virtrigaud/virtrigaud \
-  --version 0.4.2 \
+  --version 0.4.3 \
   --namespace virtrigaud-system \
   --create-namespace
 ```
@@ -50,6 +50,17 @@ The chart installs the CRDs, the manager, its RBAC and, on Kubernetes 1.30+, the
 reserved-keys `ValidatingAdmissionPolicy`. Admission webhooks are **off** by
 default (`webhooks.enabled=false`); see [Helm installation](install-helm-only.md#admission-webhooks)
 before turning them on.
+
+!!! note "Repository moved (v0.4.3)"
+    The source repository is now [github.com/VirtRigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud), the Helm repository is `https://virtrigaud.github.io/virtrigaud`, and v0.4.3 images are under `ghcr.io/virtrigaud/virtrigaud/`. The old Helm repository (`https://projectbeskar.github.io/virtrigaud`) keeps working but serves charts up to 0.4.2 only. If you added it earlier, replace the entry:
+
+    ```bash
+    helm repo remove virtrigaud
+    helm repo add virtrigaud https://virtrigaud.github.io/virtrigaud
+    helm repo update
+    ```
+
+    See [Upgrading from v0.4.2 to v0.4.3](../operations/upgrade.md#upgrading-from-v042-to-v043).
 
 !!! note "Providers are created from Provider CRs"
     You do not enable providers with Helm flags. Create a `Provider` resource
@@ -62,7 +73,7 @@ To skip CRDs if you manage them separately:
 
 ```bash
 helm install virtrigaud virtrigaud/virtrigaud \
-  --version 0.4.2 \
+  --version 0.4.3 \
   --namespace virtrigaud-system \
   --create-namespace \
   --skip-crds \
@@ -78,9 +89,9 @@ resource names differ from the Helm chart (the Deployment is
 image, and apply server-side because the CRDs are too large for client-side apply:
 
 ```bash
-git clone --branch v0.4.2 https://github.com/projectbeskar/virtrigaud.git
+git clone --branch v0.4.3 https://github.com/virtrigaud/virtrigaud.git
 cd virtrigaud
-(cd config/manager && kustomize edit set image controller=ghcr.io/projectbeskar/virtrigaud/manager:v0.4.2)
+(cd config/manager && kustomize edit set image controller=ghcr.io/virtrigaud/virtrigaud/manager:v0.4.3)
 kubectl create namespace virtrigaud-system
 kubectl apply --server-side --force-conflicts -k config/default
 ```
@@ -145,7 +156,7 @@ spec:
     name: vsphere-credentials
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
     service:
       port: 9090
       tls:
@@ -189,7 +200,7 @@ spec:
     name: libvirt-credentials
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3"
     service:
       port: 9090
       tls:
@@ -248,7 +259,7 @@ spec:
     name: proxmox-credentials
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-proxmox:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-proxmox:v0.4.3"
     service:
       port: 9090
       tls:
@@ -281,7 +292,7 @@ kubectl get providers
     "own namespace only", `{}` means "every namespace". A refused reference leaves the VM
     at `Ready=False`, reason `ConsumerNotAllowed`. The examples on this page keep
     everything in `default`, so no selector is needed. See
-    [Cross-namespace references](https://github.com/projectbeskar/virtrigaud/blob/v0.4.2/docs/cross-namespace-references.md).
+    [Cross-namespace references](https://github.com/virtrigaud/virtrigaud/blob/v0.4.2/docs/cross-namespace-references.md).
 
 ## Step 4: Create a VM Class
 
@@ -574,4 +585,4 @@ kubectl delete namespace virtrigaud-system
 3. Check manager logs: `kubectl logs -n virtrigaud-system deployment/virtrigaud-manager`
 4. Check provider logs: `kubectl logs -n <provider namespace> -l app.kubernetes.io/name=virtrigaud-provider,app.kubernetes.io/instance=<provider name>` (a libvirt create that fails with `refusing to stage cloud-init data` means the seed directory on the host is missing or not private, see Step 3).
 5. Check the circuit breaker: `curl -s http://localhost:8080/metrics | grep circuit_breaker_state`
-6. File an issue: [github.com/projectbeskar/virtrigaud/issues](https://github.com/projectbeskar/virtrigaud/issues)
+6. File an issue: [github.com/virtrigaud/virtrigaud/issues](https://github.com/virtrigaud/virtrigaud/issues)

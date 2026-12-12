@@ -5,7 +5,7 @@
 # Generate the full CRD reference page from the VirtRigaud API types.
 #
 # Usage: tools/gen-crd-docs.sh [VIRTRIGAUD_DIR]
-#   VIRTRIGAUD_DIR  checkout of projectbeskar/virtrigaud (default: ./virtrigaud)
+#   VIRTRIGAUD_DIR  checkout of virtrigaud/virtrigaud (default: ./virtrigaud)
 #
 # Writes src/references/generated-crd-docs.md (the page mkdocs.yml links to)
 # and prepends the licence header. Requires crd-ref-docs on PATH.

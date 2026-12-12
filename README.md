@@ -5,11 +5,11 @@ SPDX-License-Identifier: Apache-2.0
 
 # VirtRigaud Documentation Website
 
-This repository contains the source code for the [VirtRigaud documentation website](https://projectbeskar.github.io/virtrigaud/), built with [MkDocs](https://www.mkdocs.org/) and the [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) theme.
+This repository contains the source code for the [VirtRigaud documentation website](https://virtrigaud.io/), built with [MkDocs](https://www.mkdocs.org/) and the [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) theme.
 
 ## What is VirtRigaud?
 
-VirtRigaud is a Kubernetes operator for managing virtual machines across multiple hypervisors including vSphere, Libvirt/KVM, and Proxmox VE. For the main project repository, see [projectbeskar/virtrigaud](https://github.com/projectbeskar/virtrigaud).
+VirtRigaud is a Kubernetes operator for managing virtual machines across multiple hypervisors including vSphere, Libvirt/KVM, and Proxmox VE. For the main project repository, see [virtrigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud).
 
 ## Prerequisites
 
@@ -173,15 +173,15 @@ To document another release, change `VIRTRIGAUD_VERSION`, regenerate the two ref
 
 ## Related Links
 
-- [VirtRigaud Main Repository](https://github.com/projectbeskar/virtrigaud) - The operator source code
-- [Live Documentation](https://projectbeskar.github.io/virtrigaud/) - Published documentation site
+- [VirtRigaud Main Repository](https://github.com/virtrigaud/virtrigaud) - The operator source code
+- [Live Documentation](https://virtrigaud.io/) - Published documentation site
 - [MkDocs Documentation](https://www.mkdocs.org/) - MkDocs reference
 - [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) - Theme documentation
 
 ## Contributing
 
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for this documentation repository and the main project's [contributing guidelines](https://github.com/projectbeskar/virtrigaud/blob/main/CONTRIBUTING.md) for the operator code.
+Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for this documentation repository and the main project's [contributing guidelines](https://github.com/virtrigaud/virtrigaud/blob/main/CONTRIBUTING.md) for the operator code.
 
 ## License
 
-This documentation is licensed under Apache License 2.0. See the main project's [LICENSE](https://github.com/projectbeskar/virtrigaud/blob/main/LICENSE) for details.
+This documentation is licensed under Apache License 2.0. See the main project's [LICENSE](https://github.com/virtrigaud/virtrigaud/blob/main/LICENSE) for details.

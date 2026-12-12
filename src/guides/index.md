@@ -115,7 +115,7 @@ See the [Security guide](../operations/security.md) for the full recommendations
 - [Provider documentation](../providers/vsphere.md): [vSphere](../providers/vsphere.md), [Libvirt](../providers/libvirt.md), [Proxmox](../providers/proxmox.md)
 - [Troubleshooting](../getting-started/index.md#troubleshooting)
 - [Examples](../examples/index.md): working configurations, validated against the v0.4.2 CRDs
-- [GitHub issues](https://github.com/projectbeskar/virtrigaud/issues)
+- [GitHub issues](https://github.com/virtrigaud/virtrigaud/issues)
 
 ## Next steps
 

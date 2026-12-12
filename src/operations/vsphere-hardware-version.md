@@ -270,7 +270,7 @@ The `vmID` is the value of `VirtualMachine.status.id` on the VirtRigaud
 | `target version vmx-N is not newer than current version vmx-M` | The `target_version` is the same as or lower than the current version (an unparseable version counts as 0). | Pick a higher integer. Downgrades are not supported through this RPC. |
 | `failed to start hardware upgrade: <govmomi error>` | vCenter rejected the upgrade, usually because the target `vmx-N` is not supported by the host or the guest OS hardware family. | Check vCenter compatibility for the host the VM is registered on. |
 | `hardware upgrade failed: <govmomi error>` | The upgrade task started and failed. | Read the task error in vCenter. |
-| `failed to check VM power state: ...` / `failed to get VM properties: ...` | The vSphere session has expired or `id` is wrong. | The provider keeps the vCenter session alive and reconnects on a real-probe failure (v0.3.8, [#190](https://github.com/projectbeskar/virtrigaud/pull/190)), so transient expiry should self-heal; a persistent failure means `id` is wrong or vCenter is unreachable. Re-check the VirtualMachine `status.id`; see [Resilience](resilience.md#provider-side-connection-resilience-v038). |
+| `failed to check VM power state: ...` / `failed to get VM properties: ...` | The vSphere session has expired or `id` is wrong. | The provider keeps the vCenter session alive and reconnects on a real-probe failure (v0.3.8, [#190](https://github.com/virtrigaud/virtrigaud/pull/190)), so transient expiry should self-heal; a persistent failure means `id` is wrong or vCenter is unreachable. Re-check the VirtualMachine `status.id`; see [Resilience](resilience.md#provider-side-connection-resilience-v038). |
 
 ## Cross-references
 
