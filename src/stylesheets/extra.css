@@ -350,7 +350,7 @@
   }
 }
 
-.md-typeset pre:not(.mermaid) {
+.md-typeset pre {
   --md-default-fg-color: var(--code-ink);
   --md-default-fg-color--light: var(--code-muted);
   --md-default-fg-color--lighter: var(--code-muted);
@@ -496,16 +496,210 @@
 }
 
 /* ============================================
-   Mermaid Diagram Zoom and Pan
+   Figures
+   Drawn by hand in the page, so that they follow the scheme and need no
+   script. An SVG carries a wide and a narrow drawing.
    ============================================ */
 
-/* Enable zoom/pan for Mermaid diagrams */
-pre.mermaid {
-    overflow: visible !important;
-    position: relative;
+.md-typeset .vr-figure {
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 1.2rem 0;
+  text-align: left;
 }
 
-pre.mermaid svg {
-    max-width: none !important;
-    overflow: visible !important;
+.md-typeset .vr-figure figcaption {
+  max-width: none;
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-style: normal;
+}
+
+.vr-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.vr-figure .vr-narrow {
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+@media (max-width: 44.984375em) {
+  .vr-figure .vr-wide {
+    display: none;
+  }
+}
+
+@media (min-width: 45em) {
+  .vr-figure .vr-narrow {
+    display: none;
+  }
+}
+
+.vr-figure rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+}
+
+.vr-figure rect.vr-zone {
+  fill: var(--side);
+  stroke: var(--line);
+}
+
+.vr-figure rect.vr-main {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.vr-figure text {
+  fill: var(--ink);
+}
+
+.vr-figure text.vr-sub {
+  fill: var(--sub);
+}
+
+.vr-figure text.vr-main {
+  fill: var(--on-accent);
+}
+
+.vr-figure .vr-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.vr-figure .vr-mono {
+  font-family: var(--font-mono);
+}
+
+.vr-figure .vr-start {
+  text-anchor: start;
+}
+
+.vr-figure .vr-end {
+  text-anchor: end;
+}
+
+.vr-figure .vr-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.vr-figure .vr-tip {
+  fill: var(--muted);
+}
+
+/* Two sequences of the same four phases: rows on a wide screen, columns on a
+   narrow one. The subgrid keeps the phases level with each other. */
+.vr-lanes {
+  --gap: 1rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0 var(--gap);
+}
+
+.vr-lanes section,
+.md-typeset .vr-lanes ol {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .vr-lanes .vr-lane-name {
+  grid-column: 1 / -1;
+  margin: 0 0 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.vr-lanes section + section {
+  margin-top: 1rem;
+}
+
+[dir] .md-typeset .vr-lanes ol li {
+  position: relative;
+  margin: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--sub);
+  font-size: 0.65rem;
+  line-height: 1.45;
+}
+
+.md-typeset .vr-lanes li strong {
+  display: block;
+  color: var(--ink);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+[dir] .md-typeset .vr-lanes ol li.vr-main,
+.md-typeset .vr-lanes li.vr-main strong {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.vr-lanes li + li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(var(--gap) / -2 - 4px);
+  border: 5px solid transparent;
+  border-left: 7px solid var(--muted);
+  border-right: 0;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 44.984375em) {
+  .vr-lanes {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto repeat(4, auto);
+    gap: var(--gap) 0.6rem;
+  }
+
+  .vr-lanes section,
+  .md-typeset .vr-lanes ol {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: subgrid;
+  }
+
+  .vr-lanes section {
+    grid-row: 1 / -1;
+  }
+
+  .md-typeset .vr-lanes ol {
+    grid-row: 2 / -1;
+  }
+
+  .md-typeset .vr-lanes .vr-lane-name {
+    margin: 0;
+  }
+
+  .vr-lanes section + section {
+    margin-top: 0;
+  }
+
+  .vr-lanes li + li::before {
+    top: calc(var(--gap) / -2);
+    left: 50%;
+    border: 5px solid transparent;
+    border-top: 7px solid var(--muted);
+    border-bottom: 0;
+    transform: translate(-50%, -50%);
+  }
 }
