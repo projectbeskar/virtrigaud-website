@@ -80,20 +80,15 @@ This is the canonical operator-facing security reference for VirtRigaud **v0.4.2
 
 ### How credentials flow
 
-```
-K8s Secret (operator-supplied, in the Provider's namespace)
-        │
-        │ referenced by Provider.spec.credentialSecretRef.name
-        ▼
-ProviderReconciler (internal/controller/provider_controller.go)
-        │  mounts the Secret read-only as a volume named "provider-credentials"
-        │  at /etc/virtrigaud/credentials inside the provider pod
-        ▼
-Provider pod (vsphere / libvirt / proxmox / mock)
-        │  reads individual keys as FILES, one file per Secret key
-        ▼
-Hypervisor API (vCenter SOAP / libvirt SSH / Proxmox REST + SSH)
-```
+<figure class="vr-figure">
+  <ol class="vr-steps">
+    <li><strong>Secret</strong> You create it in the namespace of the Provider. <code>credential<wbr>SecretRef</code> names it</li>
+    <li class="vr-main"><strong>Provider controller</strong> Mounts it read-only at <code>/etc/<wbr>virtrigaud/<wbr>credentials</code></li>
+    <li><strong>Provider pod</strong> Reads each key as a file</li>
+    <li><strong>Hypervisor</strong> vCenter SOAP, libvirt SSH, or Proxmox REST and SSH</li>
+  </ol>
+  <figcaption>The controller is <code>internal/controller/provider_controller.go</code>. The volume is named <code>provider-credentials</code>.</figcaption>
+</figure>
 
 Credentials are **never** placed in env vars by the controller. They are mounted as files. Each provider reads only the keys it needs. The Secret lives in the Provider's own namespace; whoever can read Secrets there can read the credentials.
 

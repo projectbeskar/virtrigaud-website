@@ -11,22 +11,31 @@ This page describes how providers run in VirtRigaud **v0.4.2**: the Remote Provi
 
 VirtRigaud uses a **Remote Provider** architecture: each `Provider` resource gets its own provider pod, which talks to the hypervisor, and the manager reaches it over gRPC with mutual TLS. `Remote` is the only runtime mode (`spec.runtime.mode`).
 
-```
-┌──────────────────┐    ┌───────────────────┐
-│ VirtualMachine,  │    │ Provider CR       │
-│ VMClone, ...     │    └─────────┬─────────┘
-└────────┬─────────┘              │ reconciled by
-         │                        ▼
-┌────────▼─────────┐    ┌───────────────────┐   creates   ┌───────────────────────┐
-│ Manager          │    │ Provider          │────────────▶│ Deployment, Service,  │
-│  VM, Clone, ...  │    │ controller        │             │ ServiceAccount        │
-│  controllers     │    └───────────────────┘             │ (provider pod)        │
-│                  │                                      └──────────┬────────────┘
-│  gRPC client ────┼──────────── mTLS gRPC ─────────────────────────┘
-└──────────────────┘     virtrigaud-provider-<namespace>-<name>:9443
-                                                          │
-                                                          ▼  hypervisor API / SSH
-```
+<figure class="vr-figure">
+  <div class="vr-flow">
+    <div class="vr-zone">
+      <p class="vr-zone-name">Deploy the provider pod</p>
+      <div class="vr-flow vr-row">
+        <div class="vr-box"><strong>Provider</strong> <span>The resource you create</span></div>
+        <div class="vr-link"><span>reconciled by</span></div>
+        <div class="vr-box vr-main"><strong>Provider controller</strong> <span>In the manager</span></div>
+        <div class="vr-link"><span>creates</span></div>
+        <div class="vr-box"><strong>Provider pod</strong> <span>With its Deployment, Service and ServiceAccount</span></div>
+      </div>
+    </div>
+    <div class="vr-zone">
+      <p class="vr-zone-name">Run the VMs</p>
+      <div class="vr-flow vr-row">
+        <div class="vr-box"><strong>VirtualMachine, VMClone</strong> <span>And the other VM resources</span></div>
+        <div class="vr-link"><span>reconciled by</span></div>
+        <div class="vr-box vr-main"><strong>VM controllers</strong> <span>In the manager</span></div>
+        <div class="vr-link"><span>gRPC, mTLS</span></div>
+        <div class="vr-box"><strong>Provider pod</strong> <span>Calls the hypervisor over its API or SSH</span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>The manager dials <code>virtrigaud-provider-&lt;namespace&gt;-&lt;name&gt;:9443</code>, the Service of the Provider.</figcaption>
+</figure>
 
 ## What a Provider creates
 

@@ -85,35 +85,23 @@ Targets: `vsphere`, `libvirt` (single host), `proxmox`, and a libvirt Provider w
 
 ## Concept in one diagram
 
-```text
-┌──────────────────────────┐        ┌──────────────────────────┐
-│   Source Provider        │        │   Target Provider        │
-│   (vsphere / libvirt /   │        │   (vsphere / libvirt /   │
-│    proxmox)              │        │    proxmox)              │
-│                          │        │                          │
-│  export primary disk     │        │  import disk             │
-│  (native format)    ─────┼──────► │  (check image, convert   │
-│                          │        │   with qemu-img)         │
-└──────────────────────────┘        └──────────────────────────┘
-              │                                   ▲  │
-              └───────────────┬───────────────────┘  │ delete staged
-                              │ staged on            │ object when done
-                              ▼                      │ (DeleteStagedDisk)
-              ┌───────────────────────────────────┐  │
-              │   Staging backend (one of):       │◄─┘
-              │   • S3 (bucket/prefix)            │
-              │   • NFS (export, flat file)       │
-              │   • PVC  ← legacy                 │
-              └───────────────────────────────────┘
-                              │
-                        orchestrated by
-                              ▼
-                ┌────────────────────────────────┐
-                │  VMMigration controller        │
-                │  (phase machine, in the        │
-                │   manager)                     │
-                └────────────────────────────────┘
-```
+<figure class="vr-figure">
+  <div class="vr-flow">
+    <div class="vr-box vr-main"><strong>VMMigration controller</strong> <span>In the manager. Runs the phases in order</span></div>
+    <div class="vr-link"><span>gRPC to both providers</span></div>
+    <div class="vr-zone">
+      <p class="vr-zone-name">Path of the disk</p>
+      <div class="vr-flow vr-row">
+        <div class="vr-box"><strong>Source provider</strong> <span>Exports the primary disk in its native format</span></div>
+        <div class="vr-link"><span>writes</span></div>
+        <div class="vr-box"><strong>Staging</strong> <span>An S3 bucket, an NFS export or a PVC (legacy)</span></div>
+        <div class="vr-link"><span>reads</span></div>
+        <div class="vr-box"><strong>Target provider</strong> <span>Checks the image, converts it with qemu-img and imports it</span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>After the import, the target provider deletes the staged copy.</figcaption>
+</figure>
 
 In order, all driven by the migration controller:
 

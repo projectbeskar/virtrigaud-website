@@ -50,30 +50,25 @@ lab runs used a single Proxmox VE node, never a PVE cluster.
 
 ## High-level model
 
-```text
-                    ┌──────────────────────────────────┐
-                    │      VMMigration CR (CRD)        │
-                    │  spec.source / target / storage  │
-                    └──────────────┬───────────────────┘
-                                   │ watch + reconcile
-                                   ▼
-            ┌───────────────────────────────────────────────┐
-            │       VMMigrationReconciler (manager)         │
-            │  phase machine: switch on status.phase        │
-            └───────┬───────────────────────────┬───────────┘
-                    │ gRPC                      │ gRPC
-                    ▼                           ▼
-           Source Provider                Target Provider
-           SnapshotCreate                 ImportDisk
-           ExportDisk                     DeleteStagedDisk
-           SnapshotDelete                 DeleteLandedDisk
-                    │                           │
-                    └─────────► staging ◄───────┘
-                              (S3 / NFS / PVC)
-
-        The manager creates the target VirtualMachine itself; the
-        VirtualMachine controller then creates the VM on the target Provider.
-```
+<figure class="vr-figure">
+  <div class="vr-flow">
+    <div class="vr-box"><strong>VMMigration</strong> <span><code>spec.source</code>, <code>spec.target</code> and <code>spec.storage</code></span></div>
+    <div class="vr-link"><span>watch and reconcile</span></div>
+    <div class="vr-box vr-main"><strong>VMMigrationReconciler</strong> <span>In the manager. A phase machine that switches on <code>status.phase</code></span></div>
+    <div class="vr-link"><span>gRPC</span></div>
+    <div class="vr-zone">
+      <p class="vr-zone-name">Path of the disk</p>
+      <div class="vr-flow vr-row">
+        <div class="vr-box"><strong>Source provider</strong> <span><code>SnapshotCreate</code><br><code>ExportDisk</code><br><code>SnapshotDelete</code></span></div>
+        <div class="vr-link"><span>writes</span></div>
+        <div class="vr-box"><strong>Staging</strong> <span>S3, NFS or PVC</span></div>
+        <div class="vr-link"><span>reads</span></div>
+        <div class="vr-box"><strong>Target provider</strong> <span><code>ImportDisk</code><br><code>DeleteStagedDisk</code><br><code>DeleteLandedDisk</code></span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>The manager creates the target <code>VirtualMachine</code> itself. The VirtualMachine controller then creates the VM on the target Provider.</figcaption>
+</figure>
 
 The decisive choice of ADR-0006 (replacing the earlier PVC-only model) is that the
 **transfer medium is storage-backend-agnostic**: the disk is staged on an external S3
@@ -102,39 +97,23 @@ it ([User Guide](user-guide.md#pvc-staging-legacy)).
 
 Phases are defined in `vmmigration_types.go` and dispatched in `Reconcile`.
 
-```text
-                      ┌─────────┐
-                      │ Pending │
-                      └────┬────┘
-                           ▼
-                   ┌────────────────┐
-                   │  Validating    │ ─── any error ──┐
-                   └──────┬─────────┘                 │
-                          ▼                           │
-                   ┌────────────────┐                 │
-                   │ Snapshotting   │ (skipped when   │
-                   └──────┬─────────┘  createSnapshot │
-                          ▼            is false)      │
-                   ┌────────────────┐                 │
-                   │   Exporting    │ ─── any error ──┤
-                   └──────┬─────────┘                 │
-                          ▼                           │
-                   ┌────────────────┐                 │
-                   │   Importing    │ ─── any error ──┤
-                   └──────┬─────────┘                 │
-                          ▼                           │
-                   ┌────────────────┐                 │
-                   │   Creating     │ ─── any error ──┤
-                   └──────┬─────────┘                 │
-                          ▼                           ▼
-              ┌─────────────────────┐         ┌─────────┐
-              │  Validating-Target  │ ── err ─│ Failed  │
-              └──────┬──────────────┘         └────┬────┘
-                     ▼                             │ retryPolicy set and
-                ┌─────────┐                        │ retries left: wait,
-                │  Ready  │                        │ then back to Pending
-                └─────────┘                        ▼
-```
+<figure class="vr-figure">
+  <div class="vr-flow">
+    <ol class="vr-steps vr-count">
+      <li><strong>Pending</strong> Nothing has started</li>
+      <li><strong>Validating</strong> Checks the source, the target and the storage</li>
+      <li><strong>Snapshotting</strong> Skipped when <code>createSnapshot</code> is false</li>
+      <li><strong>Exporting</strong> Source disk to staging</li>
+      <li><strong>Importing</strong> Staging to the target provider</li>
+      <li><strong>Creating</strong> The target VM</li>
+      <li><strong>Validating-Target</strong> Waits for the target to be ready</li>
+      <li><strong>Ready</strong> Done</li>
+    </ol>
+    <div class="vr-link"><span>an error in any phase from Validating on</span></div>
+    <div class="vr-box vr-error"><strong>Failed</strong> <span>With <code>retryPolicy</code> set and retries left, waits and goes back to Pending</span></div>
+  </div>
+  <figcaption>A successful run goes through the phases in this order.</figcaption>
+</figure>
 
 !!! note "`Transferring` and `Converting` exist but are never entered"
     The enum has eleven phases, but the controller moves from `Exporting` straight to

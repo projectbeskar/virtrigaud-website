@@ -20,24 +20,21 @@ A **Provider** is VirtRigaud's connection to your hypervisor infrastructure. It 
 
 Each `Provider` resource gets its own provider pod, created and managed by the manager. The manager talks to it over **gRPC with mutual TLS**, which is on by default since v0.3.7: a Provider must carry an explicit `runtime.service.tls` decision or it is not deployed.
 
-```
-┌─────────────────────────────────────────┐
-│         Kubernetes cluster              │
-│  ┌──────────────────────────────────┐   │
-│  │   VirtRigaud manager             │   │
-│  │   (controllers)                  │   │
-│  └─────────┬────────────────────────┘   │
-│            │ gRPC over mTLS             │
-│  ┌─────────▼────────────────────────┐   │
-│  │   Provider pod                   │   │
-│  │   (vSphere / libvirt / Proxmox)  │   │
-│  └─────────┬────────────────────────┘   │
-└────────────┼────────────────────────────┘
-             │ hypervisor API / SSH
-        ┌────▼─────┐
-        │Hypervisor│
-        └──────────┘
-```
+<figure class="vr-figure">
+  <div class="vr-flow vr-row">
+    <div class="vr-zone">
+      <p class="vr-zone-name">Kubernetes cluster</p>
+      <div class="vr-flow vr-row">
+        <div class="vr-box vr-main"><strong>Manager</strong> <span>Runs the controllers</span></div>
+        <div class="vr-link"><span>gRPC over mTLS</span></div>
+        <div class="vr-box"><strong>Provider pod</strong> <span>vSphere, libvirt or Proxmox VE</span></div>
+      </div>
+    </div>
+    <div class="vr-link"><span>API or SSH</span></div>
+    <div class="vr-box"><strong>Hypervisor</strong></div>
+  </div>
+  <figcaption>The manager reaches a hypervisor only through its provider pod.</figcaption>
+</figure>
 
 - **Isolation:** a provider failure does not crash the manager, and provider pods run without a Kubernetes API token.
 - **Credentials:** hypervisor credentials are mounted into the provider pod only.

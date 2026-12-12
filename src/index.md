@@ -15,41 +15,29 @@ Hypervisor-specific logic does **not** run inside the manager. Each provider run
 
 ## Architecture at a glance
 
-```
-                          ┌────────────────────────┐
-                          │   Kubernetes API       │
-                          │  VirtualMachine,       │
-                          │  Provider, VMClass,    │
-                          │  VMImage, VMNetwork-   │
-                          │  Attachment, VM-       │
-                          │  Snapshot, VMMigration,│
-                          │  VMClone, VMSet,       │
-                          │  VMPlacementPolicy,    │
-                          │  Host, HostPool        │
-                          └───────────┬────────────┘
-                                      │ watch / status
-                          ┌───────────▼────────────┐
-                          │   virtrigaud-manager   │
-                          │  (12 reconcilers)      │
-                          │                        │
-                          │  per-RPC interceptors: │
-                          │   1. request-sent      │
-                          │   2. metrics           │
-                          │   3. CircuitBreaker    │
-                          └───────────┬────────────┘
-                                      │ gRPC (mTLS)
-        ┌─────────────────────────────┼─────────────────────────────┐
-        │                             │                             │
-┌───────▼──────┐             ┌────────▼─────────┐          ┌────────▼────────┐
-│ provider-    │             │ provider-        │          │ provider-       │
-│ vsphere      │             │ libvirt          │          │ proxmox         │
-│ (govmomi)    │             │ (SSH + virsh,    │          │ (REST API)      │
-│              │             │  single host or  │          │                 │
-│              │             │  clustered)      │          │                 │
-└──────────────┘             └──────────────────┘          └─────────────────┘
-        │                             │                             │
-   vCenter / ESXi              KVM / QEMU host(s)             Proxmox VE host
-```
+<figure class="vr-figure">
+  <div class="vr-flow">
+    <div class="vr-box"><strong>Kubernetes API</strong> <span>VirtualMachine, Provider, VMClass, VMImage, VMNetworkAttachment, VMSnapshot, VMMigration, VMClone, VMSet, VMPlacementPolicy, Host, HostPool</span></div>
+    <div class="vr-link"><span>watch and status</span></div>
+    <div class="vr-box vr-main"><strong>Manager</strong> <span>12 reconcilers, and one gRPC client per Provider</span></div>
+    <div class="vr-link"><span>gRPC over mTLS</span></div>
+    <div class="vr-zone">
+      <p class="vr-zone-name">One provider pod per Provider</p>
+      <div class="vr-cols">
+        <div class="vr-box"><strong>vSphere</strong> <span>govmomi</span></div>
+        <div class="vr-box"><strong>libvirt</strong> <span>SSH and virsh, single host or clustered</span></div>
+        <div class="vr-box"><strong>Proxmox VE</strong> <span>REST API</span></div>
+      </div>
+    </div>
+    <div class="vr-link"><span>hypervisor API or SSH</span></div>
+    <div class="vr-cols">
+      <div class="vr-box"><strong>vCenter or ESXi</strong></div>
+      <div class="vr-box"><strong>KVM/QEMU hosts</strong></div>
+      <div class="vr-box"><strong>Proxmox VE host</strong></div>
+    </div>
+  </div>
+  <figcaption>Only a provider pod talks to a hypervisor. The manager never does.</figcaption>
+</figure>
 
 One manager binary, one manager Dockerfile (consolidated in v0.3.6), and one gRPC client per Provider CR. Each outbound RPC passes through three unary client interceptors: a request-sent interceptor (tells a call that never left the manager from one whose outcome is unknown), a metrics interceptor (per-RPC latency and status-code counter) and a CircuitBreaker interceptor (one breaker per Provider CR). Provider connections require mTLS unless the Provider CR explicitly opts out.
 
