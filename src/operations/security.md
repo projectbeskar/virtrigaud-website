@@ -426,17 +426,17 @@ cosign verify-attestation "$IMAGE" --type slsaprovenance \
 ```
 
 !!! note "Signature identity changes from v0.4.3"
-    The commands above verify v0.4.2 and earlier, which were signed by the workflow in the old repository (`projectbeskar/virtrigaud`, images under `ghcr.io/projectbeskar/virtrigaud/`). For v0.4.3 and later, images are under `ghcr.io/virtrigaud/virtrigaud/` and the certificate identity is `https://github.com/virtrigaud/virtrigaud/.github/workflows/release.yml@refs/tags/<tag>` with issuer `https://token.actions.githubusercontent.com`:
+    The commands above verify v0.4.2 and earlier, which were signed by the workflow in the old repository (`projectbeskar/virtrigaud`, images under `ghcr.io/projectbeskar/virtrigaud/`). v0.4.3 and later images are under `ghcr.io/virtrigaud/virtrigaud/` and are signed by the release workflow of the new repository. The verified certificate identity of v0.4.3 is `https://github.com/VirtRigaud/virtrigaud/.github/workflows/release.yml@refs/tags/v0.4.3` (the organisation is spelled `VirtRigaud`, as GitHub reports it), with issuer `https://token.actions.githubusercontent.com`. To accept any v0.4.3-or-later release tag, match case-insensitively:
 
     ```bash
-    cosign verify ghcr.io/virtrigaud/virtrigaud/manager:<tag> \
-      --certificate-identity="https://github.com/virtrigaud/virtrigaud/.github/workflows/release.yml@refs/tags/<tag>" \
-      --certificate-oidc-issuer=https://token.actions.githubusercontent.com
+    cosign verify ghcr.io/virtrigaud/virtrigaud/manager:v0.4.3 \
+      --certificate-identity-regexp '(?i)^https://github\.com/virtrigaud/virtrigaud/\.github/workflows/release\.yml@refs/tags/v' \
+      --certificate-oidc-issuer https://token.actions.githubusercontent.com
     ```
 
-    For SLSA provenance of v0.4.3 and later, `slsa-verifier` takes `--source-uri github.com/virtrigaud/virtrigaud`.
+    SLSA provenance verification with `slsa-verifier` uses `--source-uri github.com/VirtRigaud/virtrigaud`; the casing must match. For the SBOM and provenance attestations, adapt the v0.4.2 commands above to the new repository; the asset names below are those of v0.4.2. See [Upgrading from v0.4.2 to v0.4.3](upgrade.md#upgrading-from-v042-to-v043).
 
-The release also attaches SPDX SBOMs for the five images as release assets (`sbom-<component>.spdx.json` and `projectbeskar-virtrigaud-<component>_<tag>.spdx.json`, with the tag's dots as underscores, for example `projectbeskar-virtrigaud-manager_v0_4_2.spdx.json`), and a `checksums.txt` covering the CLI binaries, the chart package and the SBOMs. For v0.4.2 the components are `manager`, `provider-libvirt`, `provider-vsphere`, `provider-proxmox` and `kubectl`, each published for `linux/amd64` and `linux/arm64`. To check a downloaded asset:
+The v0.4.2 release also attaches SPDX SBOMs for the five images as release assets (`sbom-<component>.spdx.json` and `projectbeskar-virtrigaud-<component>_<tag>.spdx.json`, with the tag's dots as underscores, for example `projectbeskar-virtrigaud-manager_v0_4_2.spdx.json`), and a `checksums.txt` covering the CLI binaries, the chart package and the SBOMs. For v0.4.2 the components are `manager`, `provider-libvirt`, `provider-vsphere`, `provider-proxmox` and `kubectl`, each published for `linux/amd64` and `linux/arm64`. To check a downloaded asset:
 
 ```bash
 gh release download v0.4.2 -R virtrigaud/virtrigaud -p checksums.txt -p 'vrtg-linux-amd64'

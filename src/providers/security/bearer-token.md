@@ -93,7 +93,7 @@ spec:
   credentialSecretRef:
     name: proxmox-prod-credentials
   runtime:
-    image: ghcr.io/projectbeskar/virtrigaud/provider-proxmox:v0.4.2
+    image: ghcr.io/virtrigaud/virtrigaud/provider-proxmox:v0.4.3
 ```
 
 #### Token rotation

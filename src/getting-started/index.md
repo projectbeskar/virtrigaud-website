@@ -37,11 +37,11 @@ All resources use **`infra.virtrigaud.io/v1beta1`**. This is the stable API for 
 ### Using Helm (recommended)
 
 ```bash
-helm repo add virtrigaud https://projectbeskar.github.io/virtrigaud
+helm repo add virtrigaud https://virtrigaud.github.io/virtrigaud
 helm repo update virtrigaud
 
 helm install virtrigaud virtrigaud/virtrigaud \
-  --version 0.4.2 \
+  --version 0.4.3 \
   --namespace virtrigaud-system \
   --create-namespace
 ```
@@ -51,8 +51,16 @@ reserved-keys `ValidatingAdmissionPolicy`. Admission webhooks are **off** by
 default (`webhooks.enabled=false`); see [Helm installation](install-helm-only.md#admission-webhooks)
 before turning them on.
 
-!!! note "Repository moved"
-    The source repository is now [github.com/virtrigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud). The Helm repository and image paths on this page are those of v0.4.2 and keep working. For releases from v0.4.3 on, use the Helm repository `https://virtrigaud.github.io/virtrigaud` and images under `ghcr.io/virtrigaud/virtrigaud/`. The old Helm repository (`https://projectbeskar.github.io/virtrigaud`) serves releases only up to v0.4.2.
+!!! note "Repository moved (v0.4.3)"
+    The source repository is now [github.com/VirtRigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud), the Helm repository is `https://virtrigaud.github.io/virtrigaud`, and v0.4.3 images are under `ghcr.io/virtrigaud/virtrigaud/`. The old Helm repository (`https://projectbeskar.github.io/virtrigaud`) keeps working but serves charts up to 0.4.2 only. If you added it earlier, replace the entry:
+
+    ```bash
+    helm repo remove virtrigaud
+    helm repo add virtrigaud https://virtrigaud.github.io/virtrigaud
+    helm repo update
+    ```
+
+    See [Upgrading from v0.4.2 to v0.4.3](../operations/upgrade.md#upgrading-from-v042-to-v043).
 
 !!! note "Providers are created from Provider CRs"
     You do not enable providers with Helm flags. Create a `Provider` resource
@@ -65,7 +73,7 @@ To skip CRDs if you manage them separately:
 
 ```bash
 helm install virtrigaud virtrigaud/virtrigaud \
-  --version 0.4.2 \
+  --version 0.4.3 \
   --namespace virtrigaud-system \
   --create-namespace \
   --skip-crds \
@@ -81,9 +89,9 @@ resource names differ from the Helm chart (the Deployment is
 image, and apply server-side because the CRDs are too large for client-side apply:
 
 ```bash
-git clone --branch v0.4.2 https://github.com/virtrigaud/virtrigaud.git
+git clone --branch v0.4.3 https://github.com/virtrigaud/virtrigaud.git
 cd virtrigaud
-(cd config/manager && kustomize edit set image controller=ghcr.io/projectbeskar/virtrigaud/manager:v0.4.2)
+(cd config/manager && kustomize edit set image controller=ghcr.io/virtrigaud/virtrigaud/manager:v0.4.3)
 kubectl create namespace virtrigaud-system
 kubectl apply --server-side --force-conflicts -k config/default
 ```
@@ -148,7 +156,7 @@ spec:
     name: vsphere-credentials
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
     service:
       port: 9090
       tls:
@@ -192,7 +200,7 @@ spec:
     name: libvirt-credentials
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3"
     service:
       port: 9090
       tls:
@@ -251,7 +259,7 @@ spec:
     name: proxmox-credentials
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-proxmox:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-proxmox:v0.4.3"
     service:
       port: 9090
       tls:

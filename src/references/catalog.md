@@ -25,7 +25,7 @@ The catalog publishes no conformance results: every profile is recorded as `skip
 
 ### Installing a Provider
 
-A provider is deployed by the VirtRigaud manager from a `Provider` resource: you create the credentials Secret and a `Provider` whose `spec.runtime.image` names the provider image, and the manager creates the provider Deployment and Service. Use the provider image at the same version as the manager (`v0.4.2`). The image names are `ghcr.io/projectbeskar/virtrigaud/provider-<type>:v0.4.2` for `<type>` in `vsphere`, `libvirt` and `proxmox`; the images are published for `linux/amd64` and `linux/arm64`.
+A provider is deployed by the VirtRigaud manager from a `Provider` resource: you create the credentials Secret and a `Provider` whose `spec.runtime.image` names the provider image, and the manager creates the provider Deployment and Service. Use the provider image at the same version as the manager (`v0.4.3`). The image names are `ghcr.io/virtrigaud/virtrigaud/provider-<type>:v0.4.3` (v0.4.2 and earlier: `ghcr.io/projectbeskar/virtrigaud/`) for `<type>` in `vsphere`, `libvirt` and `proxmox`; the images are published for `linux/amd64` and `linux/arm64`.
 
 The example below installs a vSphere provider. Replace the endpoint with your vCenter and create the Secret first (see [Provider Details](#provider-details) for the credentials each provider reads):
 
@@ -49,7 +49,7 @@ spec:
     name: vsphere-credentials
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
     service:
       port: 9443
       tls:
@@ -89,7 +89,7 @@ The mock provider is perfect for:
 
 ### vSphere Provider
 
-- **Image:** `ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2`
+- **Image:** `ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3`
 - **Repository:** [https://github.com/virtrigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud)
 - **Maturity:** beta
 - **Tags:** vmware, vsphere, enterprise
@@ -124,7 +124,7 @@ Then create the `Provider` shown in [Installing a Provider](#installing-a-provid
 
 ### Libvirt Provider
 
-- **Image:** `ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2`
+- **Image:** `ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3`
 - **Repository:** [https://github.com/virtrigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud)
 - **Maturity:** beta (clustered topology: experimental)
 - **Tags:** libvirt, kvm, qemu, open-source
@@ -147,7 +147,7 @@ The libvirt provider manages KVM/QEMU virtual machines through libvirt over SSH 
 - The cloud-init seed directory on every libvirt host (default `/var/lib/libvirt/virtrigaud-seeds`, owned by the SSH user); see [Libvirt host preparation](../operations/libvirt-host-prepare.md)
 - Shared storage if you want several hosts to see the same disks
 
-**Installation:** create the credentials Secret and a `Provider` as in [Installing a Provider](#installing-a-provider), with `type: libvirt`, an `endpoint` such as `qemu+ssh://virtrigaud@libvirt-host.example.com/system` and `image: ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2`. See the [Libvirt provider](../providers/libvirt.md) page for the Secret keys and `known_hosts`.
+**Installation:** create the credentials Secret and a `Provider` as in [Installing a Provider](#installing-a-provider), with `type: libvirt`, an `endpoint` such as `qemu+ssh://virtrigaud@libvirt-host.example.com/system` and `image: ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3`. See the [Libvirt provider](../providers/libvirt.md) page for the Secret keys and `known_hosts`.
 
 #### Clustered topology (experimental, opt-in)
 
@@ -164,7 +164,7 @@ See the example manifests `provider-libvirt-clustered.yaml`, `hostpool-clustered
 
 ### Proxmox Provider
 
-- **Image:** `ghcr.io/projectbeskar/virtrigaud/provider-proxmox:v0.4.2`
+- **Image:** `ghcr.io/virtrigaud/virtrigaud/provider-proxmox:v0.4.3`
 - **Repository:** [https://github.com/virtrigaud/virtrigaud](https://github.com/virtrigaud/virtrigaud)
 - **Maturity:** beta
 - **Tags:** proxmox, pve, kvm, open-source
@@ -188,7 +188,7 @@ The Proxmox provider manages VMs on Proxmox VE through the Proxmox API, supporti
 - API token with `VM.Allocate` and `VM.Config.*` permissions; since v0.4.0 also `VM.Config.Network` and `VM.Config.Cloudinit`, and, for a token that is not root, `SDN.Use` on every bridge a VM is put on; since v0.4.1 also `VM.Audit` and `VM.Config.Options` on a VM made without a template with user-data
 - For VMs that carry `spec.userData` (and for migration): `ssh_user` (`root`), `ssh_privatekey` or `ssh_password`, and `known_hosts` in the Provider's Secret, `genisoimage` and `flock` on the PVE node, and the VM on the node SSH reaches (`PROVIDER_NODE_SELECTOR`). **Breaking for Proxmox users whose VMs carry user-data**; see the [upgrade notes](../operations/upgrade.md#proxmox-user-data-needs-the-ssh-data-plane)
 
-**Installation:** create the credentials Secret (`token_id` and `token_secret`, or `username` and `password`, plus the SSH keys above when VMs carry user-data) and a `Provider` as in [Installing a Provider](#installing-a-provider), with `type: proxmox`, `endpoint: https://pve.example.com:8006` and `image: ghcr.io/projectbeskar/virtrigaud/provider-proxmox:v0.4.2`. See the [Proxmox provider](../providers/proxmox.md) page for the credentials the provider reads.
+**Installation:** create the credentials Secret (`token_id` and `token_secret`, or `username` and `password`, plus the SSH keys above when VMs carry user-data) and a `Provider` as in [Installing a Provider](#installing-a-provider), with `type: proxmox`, `endpoint: https://pve.example.com:8006` and `image: ghcr.io/virtrigaud/virtrigaud/provider-proxmox:v0.4.3`. See the [Proxmox provider](../providers/proxmox.md) page for the credentials the provider reads.
 
 ## Reported Capabilities (v0.4.2)
 
@@ -238,7 +238,7 @@ The VirtRigaud Conformance Test Suite (VCTS) is meant to be run against a deploy
 # Install the VCTS tool
 # `go install ...@latest` is refused (replace directives in go.mod): build from a checkout or
 # download the vcts-<os>-<arch> binary from the GitHub release
-git clone --branch v0.4.2 https://github.com/virtrigaud/virtrigaud.git
+git clone --branch v0.4.3 https://github.com/virtrigaud/virtrigaud.git
 cd virtrigaud && go build -o vcts ./cmd/vcts
 
 # Validate the specification files

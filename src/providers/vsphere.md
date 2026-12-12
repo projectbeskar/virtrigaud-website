@@ -110,7 +110,7 @@ spec:
   insecureSkipVerify: false
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
     service:
       port: 9443
       tls:
@@ -246,7 +246,7 @@ spec:
     folder: "/vm/applications"   # also the import folder for prepared templates
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
     service:
       port: 9443
       tls:
@@ -560,7 +560,7 @@ spec:
     name: vsphere-credentials-a
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
     service:
       port: 9443
       tls:
@@ -580,7 +580,7 @@ spec:
     name: vsphere-credentials-b
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
     service:
       port: 9443
       tls:

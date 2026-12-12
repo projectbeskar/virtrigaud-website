@@ -74,7 +74,7 @@ spec:
     name: libvirt-cluster-creds
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3"
     service:
       port: 9443
       tls:
@@ -453,7 +453,7 @@ spec:
     name: libvirt-cluster-creds
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3"
     service:
       port: 9443
       tls:

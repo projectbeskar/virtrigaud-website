@@ -146,7 +146,7 @@ spec:
   insecureSkipVerify: false
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-proxmox:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-proxmox:v0.4.3"
     service:
       port: 9443
       tls:

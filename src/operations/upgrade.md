@@ -5,8 +5,11 @@ SPDX-License-Identifier: Apache-2.0
 
 # VirtRigaud Upgrade Guide
 
-This guide covers upgrading VirtRigaud installations: the **v0.4.1 to v0.4.2**
-path first (control-plane scalability, clustered admission safety and Provider
+This guide covers upgrading VirtRigaud installations: the **v0.4.2 to v0.4.3**
+path first (a maintenance release: security updates, two fixes and the move to
+the VirtRigaud GitHub organisation, which changes the Helm repository URL and the
+image namespace), then the **v0.4.1 to v0.4.2**
+path (control-plane scalability, clustered admission safety and Provider
 fault isolation), including the path from a v0.4.2 release candidate, then
 **v0.4.0 to v0.4.1**, then the **v0.3.11 to v0.4.0** path, the notes for older
 releases, rollback, GitOps and troubleshooting.
@@ -34,6 +37,76 @@ releases, rollback, GitOps and troubleshooting.
     [`docs/upgrading.md`](https://github.com/virtrigaud/virtrigaud/blob/v0.4.0/docs/upgrading.md);
     this page is the website's operating summary of it, checked against the v0.4.0
     code.
+
+## Upgrading from v0.4.2 to v0.4.3
+
+v0.4.3 is a maintenance release of v0.4.2. It changes no CRD, no gRPC message, no manager flag and no RBAC rule. It carries security updates (Go 1.26.12, `golang.org/x/net` v0.64.0, OpenTelemetry v1.47.0, `klauspost/compress` v1.20.5), two bug fixes, and the move of the project to a new GitHub organisation, which changes the default image namespace and the Helm repository URL. The exhaustive reference is the repository's [`docs/upgrading.md`](https://github.com/virtrigaud/virtrigaud/blob/v0.4.3/docs/upgrading.md) and the [v0.4.3 release notes](https://github.com/virtrigaud/virtrigaud/releases/tag/v0.4.3); this section is the website's operating summary of them.
+
+The roll order is unchanged: **CRDs, then the manager, then the providers**. The CRDs are identical to v0.4.2's, so the chart's CRD hook applies no change. **Roll the provider images too**: every binary is rebuilt with the new Go toolchain and `golang.org/x/net`, and the providers carry the `TaskStatus` fix. Helm does not change a Provider's image, so set `spec.runtime.image` on each `Provider` to the v0.4.3 image under the new namespace.
+
+!!! warning "Before you upgrade"
+    - **Replace the Helm repository entry.** `https://projectbeskar.github.io/virtrigaud` keeps working but serves charts up to 0.4.2 only. The new repository is `https://virtrigaud.github.io/virtrigaud`.
+    - **Allow the new image namespace** `ghcr.io/virtrigaud/virtrigaud/` in registry allow-lists, admission policies and mirrors. There is no v0.4.3 image under the previous namespace.
+    - **Update image signature policies** to accept the new signer identity ([below](#signer-identity)). Policies that pin the previous repository's identity refuse v0.4.3 images.
+    - **Change `Provider` `spec.runtime.image`** on every Provider ([below](#repository-helm-repository-and-image-namespace)).
+
+### Repository, Helm repository and image namespace
+
+The repository moved from `github.com/projectbeskar/virtrigaud` to `github.com/VirtRigaud/virtrigaud`. GitHub redirects links to the previous location.
+
+- **Helm repository.** Replace the repository entry, then upgrade:
+
+    ```bash
+    helm repo remove virtrigaud
+    helm repo add virtrigaud https://virtrigaud.github.io/virtrigaud
+    helm repo update
+    helm upgrade virtrigaud virtrigaud/virtrigaud --version 0.4.3 \
+      -n virtrigaud-system --reset-then-reuse-values
+    ```
+
+    Point Argo CD `repoURL`, Flux `HelmRepository.spec.url` and any mirror at the new URL as well.
+- **Images.** v0.4.3 is published only under `ghcr.io/virtrigaud/virtrigaud/{manager,provider-libvirt,provider-vsphere,provider-proxmox,kubectl}`. The images up to v0.4.2 stay under `ghcr.io/projectbeskar/virtrigaud/` and are not removed: an install pinned there keeps working on v0.4.2, and a rollback to v0.4.2 keeps working.
+- **A `helm upgrade` with the chart's defaults moves the install to the new namespace**, in the same step as the tag moves from `v0.4.2` to `v0.4.3`. Allow the new namespace before upgrading.
+- **Image repositories you set yourself are kept** by `--reset-then-reuse-values` (and by `--reuse-values`). If you pinned `manager.image.repository`, `providers.*.image.repository` or `crdUpgrade.image.repository` to the `projectbeskar` namespace, change them to the `virtrigaud/virtrigaud/...` repositories when you move to v0.4.3, or the upgrade asks for a v0.4.3 image that does not exist. Check them with `helm get values virtrigaud -n virtrigaud-system`.
+- **Providers created from `Provider` resources.** Set the image on each one:
+
+    ```bash
+    kubectl patch provider <name> -n <namespace> --type merge \
+      -p '{"spec":{"runtime":{"image":"ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"}}}'
+    ```
+
+    Use `provider-libvirt` or `provider-proxmox` for those types. Changing the image rolls the provider's Deployment.
+- **Go modules are unchanged.** The module paths stay `github.com/projectbeskar/virtrigaud`, `.../sdk` and `.../proto`, so importers need no change; see [Go modules](../development/providers.md#go-modules-the-sdk-and-proto).
+
+### Signer identity { #signer-identity }
+
+v0.4.3 images are signed keyless by the release workflow of the new repository. The verified certificate identity is `https://github.com/VirtRigaud/virtrigaud/.github/workflows/release.yml@refs/tags/v0.4.3`, with issuer `https://token.actions.githubusercontent.com`. The organisation is spelled as GitHub reports it (`VirtRigaud`), so the casing matters in an exact match. Verify with the case-insensitive form:
+
+```bash
+cosign verify ghcr.io/virtrigaud/virtrigaud/manager:v0.4.3 \
+  --certificate-identity-regexp '(?i)^https://github\.com/virtrigaud/virtrigaud/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+SLSA provenance verification uses `--source-uri github.com/VirtRigaud/virtrigaud` (again, the casing must match). While both old and new images run, a policy can accept both repositories, for example `(?i)^https://github\.com/(projectbeskar|virtrigaud)/virtrigaud/\.github/workflows/release\.yml@refs/tags/v`. Update such policies (sigstore policy-controller, Kyverno `verifyImages`, scripts) **before** the upgrade, or the new images are refused at admission. See [Verifying release artifacts](security.md#verifying-release-artifacts).
+
+### Fixes and security updates
+
+- **Asynchronous provider `Delete`.** A provider `Delete` answered with a task reference used to release the `VirtualMachine` finalizer at once, so the hypervisor VM could be left running and unmanaged if the task then failed. The task is now recorded in `status.lastTaskRef` with a `DeleteTask` condition and polled; the finalizer is removed only when the provider reports the task completed. The bundled vSphere, libvirt and Proxmox providers delete synchronously and are unaffected; this protects the mock provider and providers built on the SDK. See [A delete that returns a task](https://github.com/virtrigaud/virtrigaud/blob/v0.4.3/docs/vm-status-phase.md#a-delete-that-returns-a-task).
+- **`TaskStatus` without a task reference** is refused with `InvalidArgument` ("task reference is required") by every bundled provider, instead of a nil dereference (Proxmox, mock), an answer of done (single-host libvirt) or `Unknown` (vSphere). The manager never sends such a request.
+
+| Component | v0.4.2 | v0.4.3 | Advisory |
+|---|---|---|---|
+| Go toolchain (all binaries, builder images) | 1.26.10 | 1.26.12 | GO-2026-6859 (`net/http`), GO-2026-7052 (HTTP/2) |
+| `golang.org/x/net` | v0.62.0 | v0.64.0 | GO-2026-7052 |
+| OpenTelemetry (`otel`, `otel/sdk`, `otel/trace`, `otel/metric`, OTLP trace exporters) | v1.45.0 | v1.47.0 | GO-2026-6974 |
+| `github.com/klauspost/compress` (indirect) | v1.18.7 | v1.20.5 | CVE-2026-116591 (zstd) |
+
+The known limitations of v0.4.2 still apply.
+
+### Rolling back to v0.4.2
+
+`helm rollback` to the v0.4.2 revision is supported: the CRDs and the chart flags are the same, and the v0.4.2 images remain under `ghcr.io/projectbeskar/virtrigaud/`. After a rollback, a VM whose delete is waiting on a provider task is released as v0.4.2 did (finalizer removed without waiting), and the security updates are undone.
 
 ## Upgrading from v0.4.1 to v0.4.2
 
@@ -1680,7 +1753,7 @@ spec:
   project: default
   source:
     chart: virtrigaud
-    repoURL: https://projectbeskar.github.io/virtrigaud
+    repoURL: https://virtrigaud.github.io/virtrigaud
     targetRevision: "0.4.0"
   destination:
     server: https://kubernetes.default.svc

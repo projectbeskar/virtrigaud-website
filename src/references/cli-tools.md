@@ -750,7 +750,7 @@ jobs:
 
       - name: Install vcts
         run: |
-          curl -fsSL "https://github.com/virtrigaud/virtrigaud/releases/download/v0.4.2/vcts-linux-amd64" -o vcts
+          curl -fsSL "https://github.com/virtrigaud/virtrigaud/releases/download/v0.4.3/vcts-linux-amd64" -o vcts
           chmod +x vcts
 
       - name: Validate specs

@@ -160,7 +160,7 @@ registry (Artifactory, Harbor, ECR, etc.):
 docker build -f build/Dockerfile.manager \
   --build-arg BUILDER_IMAGE=corp.io/golang:1.26.10 \
   --build-arg BASE_IMAGE=corp.io/distroless/static:nonroot \
-  --build-arg VERSION=v0.4.2 \
+  --build-arg VERSION=v0.4.3 \
   --build-arg GIT_SHA=$(git rev-parse HEAD) \
   -t corp.io/virtrigaud/manager:v0.4.2 .
 ```
@@ -171,7 +171,7 @@ Or via `make`:
 make docker-build \
   BUILDER_IMAGE=corp.io/golang:1.26.10 \
   BASE_IMAGE=corp.io/distroless/static:nonroot \
-  VERSION=v0.4.2 GIT_SHA=$(git rev-parse HEAD)
+  VERSION=v0.4.3 GIT_SHA=$(git rev-parse HEAD)
 ```
 
 Defaults match the upstream public images so unpatched builds behave exactly

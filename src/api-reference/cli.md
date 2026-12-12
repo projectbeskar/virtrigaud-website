@@ -25,7 +25,7 @@ Each release publishes one binary per tool and platform, named `<tool>-<os>-<arc
 
 ```bash
 # Download v0.4.2
-curl -fsSL "https://github.com/virtrigaud/virtrigaud/releases/download/v0.4.2/vrtg-linux-amd64" -o vrtg
+curl -fsSL "https://github.com/virtrigaud/virtrigaud/releases/download/v0.4.3/vrtg-linux-amd64" -o vrtg
 chmod +x vrtg
 sudo mv vrtg /usr/local/bin/
 ```

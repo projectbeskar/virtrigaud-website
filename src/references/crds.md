@@ -441,7 +441,7 @@ spec:
     cluster: Compute-Cluster
     storagePod: DatastoreCluster-SSD   # auto-selects datastore with most free space
   runtime:
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
     service:
       port: 9443
       tls:

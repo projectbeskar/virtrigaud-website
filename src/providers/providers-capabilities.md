@@ -398,9 +398,9 @@ Reflects each provider's `GetCapabilities.SupportedNetworkTypes` response.
 
 All provider images are available from the GitHub Container Registry:
 
-- **vSphere**: `ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2`
-- **Libvirt**: `ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2`
-- **Proxmox**: `ghcr.io/projectbeskar/virtrigaud/provider-proxmox:v0.4.2`
+- **vSphere**: `ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3`
+- **Libvirt**: `ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3`
+- **Proxmox**: `ghcr.io/virtrigaud/virtrigaud/provider-proxmox:v0.4.3`
 
 The mock provider (`provider-mock`) is a development/conformance-testing image only.
 It is **not** published under release tags and is **not** part of the multi-arch
@@ -495,4 +495,4 @@ Support is best-effort and there is no long-term-support line; see [Versioning](
 
 ---
 
-*This document reflects VirtRigaud v0.4.2 capabilities. For the latest updates, see the [VirtRigaud documentation](https://virtrigaud.io/).*
+*This document reflects VirtRigaud v0.4.3 capabilities. For the latest updates, see the [VirtRigaud documentation](https://virtrigaud.io/).*

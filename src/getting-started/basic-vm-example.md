@@ -48,7 +48,7 @@ Create credentials for your hypervisor, then create the Provider CR.
         name: vsphere-creds
       runtime:
         mode: Remote
-        image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+        image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
         service:
           port: 9090
           tls:
@@ -89,7 +89,7 @@ Create credentials for your hypervisor, then create the Provider CR.
         name: libvirt-creds
       runtime:
         mode: Remote
-        image: "ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2"
+        image: "ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3"
         service:
           port: 9090
           tls:
@@ -140,7 +140,7 @@ Create credentials for your hypervisor, then create the Provider CR.
         name: proxmox-creds
       runtime:
         mode: Remote
-        image: "ghcr.io/projectbeskar/virtrigaud/provider-proxmox:v0.4.2"
+        image: "ghcr.io/virtrigaud/virtrigaud/provider-proxmox:v0.4.3"
         service:
           port: 9090
           tls:
@@ -379,7 +379,7 @@ spec:
     name: vsphere-creds
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
     service:
       port: 9090
       tls:

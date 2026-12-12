@@ -78,7 +78,7 @@ spec:
     name: vsphere-credentials
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
     service:
       port: 9443
       tls:
@@ -91,7 +91,7 @@ The resulting container runs `--port=9443 --health-port=8080` with `PROVIDER_TYP
 
 ## Provider images
 
-Use the image that matches your manager release; all are published under `ghcr.io/projectbeskar/virtrigaud/`:
+Use the image that matches your manager release; all v0.4.3 images are published under `ghcr.io/virtrigaud/virtrigaud/` (v0.4.2 and earlier: `ghcr.io/projectbeskar/virtrigaud/`):
 
 | Image | Provider |
 |-------|----------|
@@ -143,7 +143,7 @@ spec:
     name: vsphere-credentials
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"
     service:
       port: 9443
       tls:
@@ -165,7 +165,7 @@ spec:
     burst: 50
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3"
     replicas: 2
     service:
       port: 9443
@@ -270,7 +270,7 @@ spec:
     name: libvirt-credentials
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3"
     service:
       tls: {enabled: true, secretRef: {name: libvirt-provider-tls}}
     resources:
@@ -288,7 +288,7 @@ spec:
     name: libvirt-credentials
   runtime:
     mode: Remote
-    image: "ghcr.io/projectbeskar/virtrigaud/provider-libvirt:v0.4.2"
+    image: "ghcr.io/virtrigaud/virtrigaud/provider-libvirt:v0.4.3"
     replicas: 2
     service:
       tls: {enabled: true, secretRef: {name: libvirt-provider-tls}}
@@ -304,7 +304,7 @@ For several hypervisors in one cluster see [`multi-provider-example.yaml`](../..
 | Symptom | Check |
 |---------|-------|
 | Provider not deploying | `kubectl get provider <name> -o jsonpath='{range .status.conditions[*]}{.type}={.status} {.reason}: {.message}{"\n"}{end}'`: `TLSConfigured=False` with `TLSBlockMissing` or `SecretRefMissing` means a missing TLS decision; `ProviderRuntimeReady=False` gives the other causes |
-| Pod `ImagePullBackOff` | The image exists for that tag (`docker pull ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2`); a private registry needs node-level or service-account pull credentials (see the note above) |
+| Pod `ImagePullBackOff` | The image exists for that tag (`docker pull ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3`); a private registry needs node-level or service-account pull credentials (see the note above) |
 | Pod crash-loops with a TLS error | The TLS Secret has `tls.crt`, `tls.key` and `ca.crt`; or set `tls.enabled: false` for a plaintext lab. A pod that finds no certificate files and no opt-out refuses to start |
 | Manager cannot connect | The server certificate has the SAN `virtrigaud-provider-<ns>-<name>.<ns>.svc.cluster.local`; TLS 1.3 is required; both sides use certificates signed by the same CA |
 | VMs `Ready=False` / `ConsumerNotAllowed` | The Provider's `consumerNamespaceSelector` does not select the VM's namespace |
@@ -325,7 +325,7 @@ Providers are pinned by `spec.runtime.image`; upgrade the CRDs and the manager f
 
 ```bash
 kubectl patch provider vsphere-datacenter --type merge -p '
-{"spec":{"runtime":{"image":"ghcr.io/projectbeskar/virtrigaud/provider-vsphere:v0.4.2"}}}'
+{"spec":{"runtime":{"image":"ghcr.io/virtrigaud/virtrigaud/provider-vsphere:v0.4.3"}}}'
 
 kubectl rollout status deployment virtrigaud-provider-default-vsphere-datacenter
 ```
