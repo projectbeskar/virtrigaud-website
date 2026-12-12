@@ -52,8 +52,23 @@ def on_page_markdown(markdown, page, config, **_):
     return STATE_TOKEN.sub(lambda m: state(m.group(1), m.group(2)), markdown)
 
 
+def breakable(match):
+    """Let a long name in a table cell wrap after . / _ - : or before a capital."""
+    if len(match.group(1)) < 16:
+        return match.group(0)
+    parts = re.split(r"(&[^;\s]+;)", match.group(1))
+    parts[::2] = [re.sub(r"(?<=[./_:=-])(?=\w)|(?<=[a-z])(?=[A-Z])", "<wbr>", part) for part in parts[::2]]
+    return f"<code>{''.join(parts)}</code>"
+
+
 def on_page_content(html, **_):
-    """The title of a code block ("Terminal") is noise in a search result."""
+    html = re.sub(
+        r"<t[dh]\b.*?</t[dh]>",
+        lambda cell: re.sub(r"<code>([^<]+)</code>", breakable, cell.group(0)),
+        html,
+        flags=re.S,
+    )
+    # The title of a code block ("Terminal") is noise in a search result.
     return html.replace('<span class="filename">', '<span class="filename" data-search-exclude>')
 
 

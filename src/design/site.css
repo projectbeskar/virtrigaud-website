@@ -291,7 +291,7 @@ body { background: var(--bg); font-variant-ligatures: no-contextual; }
 .md-typeset table:not([class]) td:first-child code { font-weight: 400; }
 .md-typeset table:not([class]) tbody tr:hover { background: var(--hover); }
 .md-typeset td .vr-status { white-space: normal; align-items: baseline; }
-.md-typeset td code { overflow-wrap: break-word; }
+.md-typeset :is(td, th) code { overflow-wrap: break-word; word-break: normal; }
 @media (max-width: 640px) { .md-typeset table:not([class]) { min-width: 560px; } }
 
 /* Link cards in the documentation */
