@@ -71,7 +71,16 @@ cosign verify-attestation "$IMAGE" --type slsaprovenance \
 
 ## Verify a download
 
-`checksums.txt` lists build paths, so match by file name:
+!!! note "Releases with `checksums.txt.bundle`"
+    A release that has `checksums.txt.bundle` lists its files in `checksums.txt` by name and signs it. Verify the signature, then the files you downloaded:
+
+    ```bash title="Terminal"
+    cosign verify-blob checksums.txt --bundle checksums.txt.bundle \
+      --certificate-identity-regexp "$ID_RE" --certificate-oidc-issuer "$ISSUER"
+    sha256sum --check --ignore-missing checksums.txt
+    ```
+
+A release without `checksums.txt.bundle` has an unsigned `checksums.txt` that lists build paths, so match by file name:
 
 ```bash title="Terminal"
 gh release download {{ version }} -R VirtRigaud/virtrigaud -p checksums.txt -p 'vrtg-linux-amd64'
@@ -96,7 +105,7 @@ jq -r '.packages[].name' sbom-manager.spdx.json | sort
 
 ## Report a vulnerability
 
-Do not describe a vulnerability in a public issue. Open an [issue](https://github.com/VirtRigaud/virtrigaud/issues) that only asks for a private contact, and send the details there: steps to reproduce, the impact and any mitigation. Fixes go into the latest minor release on a best-effort basis. There is no response-time commitment and there are no long-term-support branches.
+Do not describe a vulnerability in a public issue. Report it privately through GitHub: open the repository's **Security** tab and choose **Report a vulnerability**. If that option is not available, open an [issue](https://github.com/VirtRigaud/virtrigaud/issues) that only asks for a private contact, with no details. Include the steps to reproduce, the impact and any mitigation. The full process is in [SECURITY.md](https://github.com/VirtRigaud/virtrigaud/blob/main/SECURITY.md). Fixes go into the latest minor release on a best-effort basis. There is no response-time commitment and there are no long-term-support branches.
 
 ## Next
 
