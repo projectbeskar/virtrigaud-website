@@ -96,7 +96,11 @@ jq -r '.packages[].name' sbom-manager.spdx.json | sort
 
 ## Report a vulnerability
 
-Do not describe a vulnerability in a public issue. Open an [issue](https://github.com/VirtRigaud/virtrigaud/issues) that only asks for a private contact, and send the details there: steps to reproduce, the impact and any mitigation. Fixes go into the latest minor release on a best-effort basis. There is no response-time commitment and there are no long-term-support branches.
+Do not describe a vulnerability in a public issue, pull request or other public channel. Report it privately through GitHub private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability**, or go directly to [github.com/VirtRigaud/virtrigaud/security/advisories/new](https://github.com/VirtRigaud/virtrigaud/security/advisories/new). Only you and the maintainers see the report. Include the affected component and versions, steps to reproduce, the impact and any mitigation, and leave out credentials, internal hostnames and customer data.
+
+If that form is not available, open an [issue](https://github.com/VirtRigaud/virtrigaud/issues) titled `Security contact request` that contains no details of the problem, and a maintainer will arrange a private channel with you. The [security policy](https://github.com/VirtRigaud/virtrigaud/blob/main/SECURITY.md) has the full process.
+
+Fixes go into the latest minor release on a best-effort basis. There is no response-time commitment and there are no long-term-support branches.
 
 ## Next
 
