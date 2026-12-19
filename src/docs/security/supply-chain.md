@@ -71,7 +71,16 @@ cosign verify-attestation "$IMAGE" --type slsaprovenance \
 
 ## Verify a download
 
-`checksums.txt` lists build paths, so match by file name:
+!!! note "Releases with `checksums.txt.bundle`"
+    A release that has `checksums.txt.bundle` lists its files in `checksums.txt` by name and signs it. Verify the signature, then the files you downloaded:
+
+    ```bash title="Terminal"
+    cosign verify-blob checksums.txt --bundle checksums.txt.bundle \
+      --certificate-identity-regexp "$ID_RE" --certificate-oidc-issuer "$ISSUER"
+    sha256sum --check --ignore-missing checksums.txt
+    ```
+
+A release without `checksums.txt.bundle` has an unsigned `checksums.txt` that lists build paths, so match by file name:
 
 ```bash title="Terminal"
 gh release download {{ version }} -R VirtRigaud/virtrigaud -p checksums.txt -p 'vrtg-linux-amd64'

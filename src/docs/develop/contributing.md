@@ -20,7 +20,7 @@ What a pull request must contain, and what CI checks. Set up the repository firs
 
 ## Sign off your commits
 
-Every commit needs a `Signed-off-by:` trailer, as in the [Developer Certificate of Origin](https://developercertificate.org/). `git commit -s` adds it from your `user.name` and `user.email`.
+Every commit needs a `Signed-off-by:` trailer, as in the [Developer Certificate of Origin](https://developercertificate.org/), with the same email as the commit's author. `git commit -s` adds it from your `user.name` and `user.email`. The **DCO** check names any commit of a pull request without one; `git rebase --signoff origin/main` signs off your own commits.
 
 ```bash title="Terminal"
 git commit -s -m "fix(libvirt): refuse a linked clone across namespaces"
@@ -83,8 +83,19 @@ CI runs on pull requests to `main`, `develop` and `release/**`.
 | Validate Helm Charts | `helm lint`, `helm template` and the render checks |
 | Conformance Tests | `vcts validate` on the specification files only |
 | Libvirt Integration, Integration Tests | The go-libvirt and cross-package tests |
+| DCO | Every commit of the pull request is signed off by its author |
+| License Check | The licences of the Go dependencies (`make verify-licenses`) |
+| Project Metadata | Links between Markdown files, the maintainer records and `CODEOWNERS`, and the workflows (`make verify-project`) |
 
 The **CI Summary** job gathers most of these. Read it before you ask for a review.
+
+## How the project is run
+
+- [CONTRIBUTING.md](https://github.com/VirtRigaud/virtrigaud/blob/main/CONTRIBUTING.md): the full contributor guide, in the repository.
+- [GOVERNANCE.md](https://github.com/VirtRigaud/virtrigaud/blob/main/GOVERNANCE.md): how decisions are made and how contributors become maintainers. The maintainers are listed in [MAINTAINERS.md](https://github.com/VirtRigaud/virtrigaud/blob/main/MAINTAINERS.md).
+- [SUPPORT.md](https://github.com/VirtRigaud/virtrigaud/blob/main/SUPPORT.md): where to ask questions and report problems.
+- [SECURITY.md](https://github.com/VirtRigaud/virtrigaud/blob/main/SECURITY.md): how to report a vulnerability privately.
+- [Code of Conduct](https://github.com/VirtRigaud/virtrigaud/blob/main/CODE_OF_CONDUCT.md): expected behaviour in the project.
 
 ## Next
 
